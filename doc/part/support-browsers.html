@@ -1,21 +1,37 @@
 <div class="section">
-  <div class="heading"><div class="title"><strong>受支持的浏览器</strong></div></div>
+  <div class="heading"><div class="title"><strong>浏览器支持目标与验证范围</strong></div></div>
   <div class="box article">
-    <p>MZUI 采用了 HTML5 和 CSS3 的最新特性，以支持最新的主流浏览器为目标。</p>
-    <h5>目前兼容的移动端浏览器包括：</h5>
-    <ul>
-      <li>Android Chrome：最新版；</li>
-      <li>iOS Safari：最新版；</li>
-      <li>Android 微信：最新版；</li>
-      <li>Windows 10 mobile Edge：最新版。</li>
-    </ul>
-    <h5>可能会带来兼容性问题的特性包括：</h5>
-    <ul>
-      <li><a href="http://caniuse.com/#search=rem" target="_blank">REM (root em) units</a>；</li>
-      <li><a href="http://caniuse.com/#search=flex" target="_blank">Flexible Box Layout</a>；</li>
-      <li><a href="http://caniuse.com/#search=transform" target="_blank">CSS3 2D Transforms</a>；</li>
-      <li><a href="http://caniuse.com/#search=transition" target="_blank">CSS3 Transitions</a>；</li>
-      <li><a href="http://caniuse.com/#search=box-shadow" target="_blank">CSS3 Box-shadow</a>；</li>
-    </ul>
+    <p>本页说明当前分支的维护目标；新版入口与行为以本分支构建结果为准。浏览器范围由 <a href="package.json">package.json</a> 中的 <code>browserslist</code> 管理，实际验证环境单独记录。</p>
+    <h5>维护目标</h5>
+    <table id="browser-targets" class="table bordered">
+      <thead><tr><th scope="col">浏览器</th><th scope="col">维护版本</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Chrome</th><td>最近 2 个版本</td></tr>
+        <tr><th scope="row">Edge</th><td>最近 2 个版本</td></tr>
+        <tr><th scope="row">Firefox</th><td>最近 2 个版本</td></tr>
+        <tr><th scope="row">Safari</th><td>最近 3 个主版本</td></tr>
+        <tr><th scope="row">iOS Safari</th><td>最近 3 个主版本</td></tr>
+      </tbody>
+    </table>
+    <p>这是持续维护的范围，并不代表其中每个版本都已完成验收。IE、Windows 10 Mobile Edge 和旧 WebView 不纳入当前维护矩阵；微信及其他嵌入式浏览器需要按宿主版本和实际设备单独验证。</p>
+    <section id="browser-integrations" aria-labelledby="browser-integrations-title">
+      <h5 id="browser-integrations-title">按引入方式确认要求</h5>
+      <ul>
+        <li><strong>仅 CSS：</strong><code>mzui/css</code> 不依赖 JavaScript 或 jQuery。布局使用 Flex，运行时主题使用 CSS 变量；页面外观仍按上面的浏览器范围验收。</li>
+        <li><strong>原生 API：</strong><code>mzui</code> 及组件子入口不依赖 jQuery。<code>Modal</code> 使用原生 <code>&lt;dialog&gt;</code> 和 <code>showModal()</code>；<code>AjaxForm</code> 默认使用 Fetch、FormData 和 AbortController。库不自动加载 polyfill，应用若提供补丁，需要验证对应组件的实际行为。组件和模块加载方式见 <a href="doc/NATIVE.md">原生 API</a>。</li>
+        <li><strong>经典插件：</strong><code>mzui/jquery</code> 需要显式调用 <code>install($)</code>；传统 <code>dist/js/mzui.min.js</code> 需要先加载 jQuery。自动化回归覆盖 jQuery <strong>3.7.1</strong> 和 <strong>4.0.0</strong>；Ajax Form 和远程 Display 使用包含 Ajax 的完整 jQuery，不适用 slim 构建。经典入口仍按同一现代浏览器范围维护，历史 Zepto 自定义入口不在现代支持矩阵内。旧项目升级见 <a href="doc/MIGRATION.md">迁移指南</a>。</li>
+      </ul>
+    </section>
+    <section id="browser-verification" aria-labelledby="browser-verification-title">
+      <h5 id="browser-verification-title">已记录的验证与待验收环境</h5>
+      <p>自动化使用 Node/jsdom 检查原生组件和两版 jQuery 插件的行为，并验证构建、类型和实际打包后的消费方式。已记录的桌面浏览器复验来自内置 Chromium，覆盖弹窗键盘与焦点、表单异步请求、消息文本及窄屏布局。具体日期、环境、操作和结果以 <a href="doc/VALIDATION.md">验证记录</a> 为准。</p>
+      <p>jsdom 不覆盖浏览器布局和原生弹窗顶层；320px / 390px iframe 的布局检查也不能替代真实手机验收。发布前仍需验证以下场景：</p>
+      <ul>
+        <li>iOS Safari、Android Chrome 和微信 WebView：软键盘、横竖屏、地址栏伸缩、安全区、文件选择与上传。</li>
+        <li>Safari、Firefox：原生 dialog 的 Tab / Esc、嵌套弹窗，以及取消和关闭事件时序。</li>
+        <li>VoiceOver / TalkBack、减少动画、强制色和放大显示，以及低端设备和弱网下的关键操作。</li>
+      </ul>
+      <p>目标浏览器版本更新或宿主 WebView 升级后，应在实际产品中重新执行相关验收并更新记录。</p>
+    </section>
   </div>
 </div>

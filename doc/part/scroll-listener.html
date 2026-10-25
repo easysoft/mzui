@@ -72,7 +72,7 @@
   <div class="box article">
     <h5 class="code">listenScroll</h5>
     <p>当滚动状态发生变化时触发。</p>
-    <p>该事件回调函数拥有三个参数：</p>
+    <p>通过 <code>listenScroll</code> 选项设置回调时，依次接收以下三个参数；通过 <code>$().on()</code> 监听事件时，首参为 jQuery 事件对象 <code>event</code>，其后才是这三个状态参数：</p>
     <ul>
       <li><code>isInScroll</code>，滚动条距离顶部是否大于 0；</li>
       <li><code>scrollDirection</code>，当前滚动的方向，<code>'up'</code> 或 <code>'down'</code>；</li>
@@ -86,7 +86,7 @@ $('#scrollDiv').listenScroll({
     }
 });</code></pre>
     <pre class="prettyprint"><code><span class="muted">// 使用 $().on() 绑定事件</span>
-$('#scrollDiv').on('listenScroll', function(isInScroll, scrollDirection, scrollTop) {
+$('#scrollDiv').on('listenScroll', function(event, isInScroll, scrollDirection, scrollTop) {
     // 处理滚动状态变化
 });</code></pre>
 </div>

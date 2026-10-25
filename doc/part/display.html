@@ -115,7 +115,7 @@ myNamedDisplay.show();</code></pre>
     <p>当该值为回调函数时，该回调函数拥有一个参数 <code>options</code> 表示当前 Display 实例的 options，回调函数 this 引用指向当前 Display 实例。</p>
 
     <h5 class="code">trigger</h5>
-    <p>触发事件名称（例如：<code>'click'</code>, <code>'mouseenter'</code>, <code>'tap'</code>, <code>'swipeLeft'</code> 等），在触摸设备上，默认值为 <code>'tap'</code>，在非触摸设备上为 <code>'click'</code>。</p>
+    <p>触发事件名称，例如 <code>'click'</code> 或 <code>'mouseenter'</code>。触摸设备和非触摸设备默认均为 <code>'click'</code>，支持浏览器原生点击和键盘激活。</p>
     <p>当 <code>element</code> 选项有效时，会自动绑定该事件来触发目标的显示或切换显示过程。</p>
 
     <h5 class="code">triggerMethod</h5>
