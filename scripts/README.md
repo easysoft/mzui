@@ -23,13 +23,13 @@ npm run check
 ## 生成发布资源
 
 ```sh
-npm run build                         # 全部标准产物，写入 dist/
+npm run build                         # 库写入 dist/，文档资源更新到 doc/
 npm run build -- dist-jquery           # 包含 jQuery 的兼容脚本
 npm run build -- all --outdir build/release
 npm run build -- custom --outdir build/custom-preview
 ```
 
-`npm run build` 会更新 dist；只想检查时使用 `build:check`。直接 `npm pack` 的 prepack 也会更新 dist，发布准备优先使用隔离的 `pack:local`。
+`npm run build` 会更新 dist 和首页引用的 doc/js、doc/css；只想检查时使用 `build:check`。显式 `--outdir` 则把文档资源写入 `<outdir>/doc/`，不会更新根目录 doc。直接 `npm pack` 的 prepack 也会更新 dist，发布准备优先使用隔离的 `pack:local`。
 
 标准输出包含：
 

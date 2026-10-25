@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const os=require('node:os');
 const path=require('node:path');
+const {pathToFileURL}=require('node:url');
 const {spawnSync}=require('node:child_process');
 
 test('build validates missing modules instead of silently shipping incomplete bundles',async()=>{
@@ -47,4 +48,44 @@ test('standard build is reproducible, includes dependencies and keeps output iso
       assert.equal(map.sourcesContent[source],await fs.readFile(path.join(root,map.sources[source]),'utf8'),names[index]);
     }
   }
+});
+
+test('default builds refresh root doc assets while explicit CLI and API output stays isolated',async(t)=>{
+  const root=path.resolve(__dirname,'..');
+  const fixture=await fs.mkdtemp(path.join(os.tmpdir(),'mzui-doc-build-test-'));
+  t.after(()=>fs.rm(fixture,{recursive:true,force:true}));
+  for(const name of ['src','assets','package.json','mzui.json'])await fs.cp(path.join(root,name),path.join(fixture,name),{recursive:true});
+  await fs.mkdir(path.join(fixture,'scripts'));
+  for(const name of ['build.mjs','build-modules.mjs'])await fs.copyFile(path.join(root,'scripts',name),path.join(fixture,'scripts',name));
+  await fs.symlink(path.join(root,'node_modules'),path.join(fixture,'node_modules'),'dir');
+  await fs.mkdir(path.join(fixture,'doc/css'),{recursive:true});
+  await fs.mkdir(path.join(fixture,'doc/js'),{recursive:true});
+  await fs.mkdir(path.join(fixture,'dist'),{recursive:true});
+  await fs.writeFile(path.join(fixture,'index.html'),'user index');
+  await fs.writeFile(path.join(fixture,'dist/user-file.txt'),'user dist asset');
+  await fs.writeFile(path.join(fixture,'doc/css/doc.css'),'stale CSS');
+  await fs.writeFile(path.join(fixture,'doc/js/doc.js'),'stale JS');
+  const run=(...args)=>spawnSync(process.execPath,['scripts/build.mjs','all',...args],{cwd:fixture,encoding:'utf8'});
+  let result=run();assert.equal(result.status,0,result.stdout+result.stderr);
+  const names=['css/doc.css','css/doc.min.css','js/doc.js','js/doc.min.js','js/doc.min.js.map'];
+  const expected=await Promise.all(names.map(name=>fs.readFile(path.join(fixture,'doc',name))));
+  assert.match(expected[0].toString(),/MZUI/);
+  assert.match(expected[2].toString(),/MZUI/);
+  await assert.rejects(fs.access(path.join(fixture,'dist/doc')),error=>error.code==='ENOENT');
+
+  // Explicit output must not even rewrite existing local documentation with identical bytes.
+  const local=names.map(name=>Buffer.from(`local changes in ${name}`));
+  await Promise.all(names.map((name,index)=>fs.writeFile(path.join(fixture,'doc',name),local[index])));
+  const stage=path.join(fixture,'stage');
+  result=run('--outdir',stage);assert.equal(result.status,0,result.stdout+result.stderr);
+  const {build}=await import(pathToFileURL(path.join(fixture,'scripts/build.mjs')).href);
+  await build({name:'doc',outdir:path.join(fixture,'dist')});
+  for(let index=0;index<names.length;index++) {
+    const name=names[index];
+    assert.deepEqual(await fs.readFile(path.join(stage,'doc',name)),expected[index],`CLI ${name}`);
+    assert.deepEqual(await fs.readFile(path.join(fixture,'dist/doc',name)),expected[index],`API ${name}`);
+    assert.deepEqual(await fs.readFile(path.join(fixture,'doc',name)),local[index],`local ${name}`);
+  }
+  assert.equal(await fs.readFile(path.join(fixture,'index.html'),'utf8'),'user index');
+  assert.equal(await fs.readFile(path.join(fixture,'dist/user-file.txt'),'utf8'),'user dist asset');
 });

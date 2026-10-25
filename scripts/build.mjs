@@ -56,7 +56,9 @@ export async function loadConfig() {
   return config;
 }
 
-export async function build({name='dist',outdir=path.join(root,'dist'),noZepto=false}={}) {
+export async function build({name='dist',outdir,noZepto=false}={}) {
+  const docdir=path.join(outdir===undefined?root:outdir,'doc');
+  if(outdir===undefined)outdir=path.join(root,'dist');
   const config=await loadConfig(),done=new Set();
   // Validate every declared module, including optional-build modules, before writing any output.
   for(const module of Object.keys(config.lib))resolveSources(config,[module],{noZepto});
@@ -69,7 +71,7 @@ export async function build({name='dist',outdir=path.join(root,'dist'),noZepto=f
     for(const dependency of list(definition.bundles))await bundle(dependency);
     if(!definition.includes)return;
     const sources=resolveSources(config,[...list(definition.settingDpds),...definition.includes],{noZepto});
-    const directory=definition.standalone?path.join(outdir,'lib',key):key==='doc'?path.join(outdir,'doc'):key==='custom'?path.join(outdir,'custom'):outdir;
+    const directory=definition.standalone?path.join(outdir,'lib',key):key==='doc'?docdir:key==='custom'?path.join(outdir,'custom'):outdir;
     const filename=definition.filename||key;
     const dest=type=>path.join(directory,definition.subdirectories===false||definition.standalone?'':type,filename);
     if(sources.js.length) {
@@ -105,7 +107,7 @@ export async function build({name='dist',outdir=path.join(root,'dist'),noZepto=f
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
-  const args=process.argv.slice(2);let name='dist',outdir=path.join(root,'dist'),noZepto=false;
+  const args=process.argv.slice(2);let name='dist',outdir,noZepto=false;
   for(let i=0;i<args.length;i++) {
     if(args[i]==='--outdir'){if(!args[i+1])throw new Error('--outdir needs a path');outdir=path.resolve(args[++i]);}
     else if(args[i]==='--no-zepto')noZepto=true;

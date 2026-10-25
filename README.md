@@ -93,7 +93,7 @@ npm run serve:test
 
 `check` 在独立目录验证构建与实际打包结果，不覆盖工作区 `dist/`。测试页包括传统组件、原生模块和窄屏对照；所有示例请求都只发给本地测试服务。
 
-`npm run build` 会写入 `dist/`；本地发布准备使用 `npm run pack:local`，在干净的临时目录构建后把 tarball 放入 `build/packages/`。均不会自动发布或推送。命令、自定义构建和产物说明见 [构建说明](scripts/README.md)。
+`npm run build` 会写入 `dist/` 并更新 `doc/` 下的文档资源；本地发布准备使用 `npm run pack:local`，在干净的临时目录构建后把 tarball 放入 `build/packages/`。均不会自动发布或推送。命令、自定义构建和产物说明见 [构建说明](scripts/README.md)。
 
 MZUI 只负责界面与小型交互。路由、状态管理、业务请求策略、离线缓存和框架适配由应用按需选择，避免把它们变成使用基础 CSS 的前提。
 
