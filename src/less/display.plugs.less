@@ -61,3 +61,19 @@
     }
   }
 }
+
+// Keep the native top-layer dialog within the viewport without changing legacy panels.
+dialog.modal {
+  width: calc(100% - 2rem);
+  max-width: 32rem;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  color: var(--mzui-text, @text-color);
+  background: var(--mzui-surface, #fff);
+
+  &:not([open]) {display: none;}
+  &::backdrop {background: rgba(0, 0, 0, .5);}
+}
