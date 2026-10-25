@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>MZUI 窄屏验收</title><style>body{font:14px system-ui;margin:16px}.frames{display:flex;gap:20px}iframe{border:1px solid #888}pre{white-space:pre-wrap}</style><h1>320px 浅色与 390px 深色</h1><div class="frames"><section><iframe title="320px 浅色" width="320" height="740" src="fixture.html?theme=light"></iframe><pre></pre></section><section><iframe title="390px 深色" width="390" height="740" src="fixture.html?theme=dark"></iframe><pre></pre></section></div><script>
+for(const frame of document.querySelectorAll('iframe')){
+ frame.addEventListener('load',()=>{const d=frame.contentDocument;frame.nextElementSibling.textContent=JSON.stringify({viewport:d.documentElement.clientWidth,content:d.documentElement.scrollWidth,buttonHeight:d.querySelector('#theme').getBoundingClientRect().height,longButtonHeight:d.querySelector('.long')?.getBoundingClientRect().height},null,2);});
+ if(new URLSearchParams(location.search).has('native'))frame.src=frame.src.replace('fixture.html','native.html');
+}
+</script></html>

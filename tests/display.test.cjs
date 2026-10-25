@@ -9,7 +9,7 @@ async function setup(t, markup = '') {
         url: 'https://example.test/', runScripts: 'outside-only', pretendToBeVisual: true
     });
     const window = dom.window;
-    window.jQuery = window.$ = (process.env.MZUI_TEST_JQUERY === '4' ? require('jquery4/factory').jQueryFactory : require('jquery'))(window);
+    window.jQuery = window.$ = (['4', 'jquery4'].includes(process.env.MZUI_TEST_JQUERY) ? require('jquery4/factory').jQueryFactory : require('jquery'))(window);
     for (const name of ['utils', 'display', 'display.plugs']) {
         window.eval(fs.readFileSync(path.join(__dirname, '../src/js/' + name + '.js'), 'utf8'));
     }

@@ -5,6 +5,8 @@
 
 // Transitions
 
+@import "animations.base.less";
+
 .fade {
   .transition-fast();
   opacity: 0;
@@ -17,12 +19,6 @@
   transform: scale(.8);
 
   &.in {transform: scale(1);}
-}
-
-.collapse {
-  display: none;
-
-  &.in {display: block;}
 }
 
 .collapsing {
@@ -58,11 +54,6 @@
 
 
 // Spin animation
-
-@keyframes spin {
-  0%   {transform: rotate(0deg);}
-  100% {transform: rotate(359deg);}
-}
 
 .spin      {animation: spin 2s infinite linear;}
 .spin-fast {animation: spin 1s infinite linear;}

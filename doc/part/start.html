@@ -1,46 +1,84 @@
 <div class="section">
   <div class="heading">
-    <div class="title">开始使用</div>
+    <div class="title"><strong>开始使用</strong></div>
   </div>
   <div class="box article">
-    <h5>使用 HTML5 文档类型</h5>
-    <pre class="prettyprint"><code>&lt;!DOCTYPE html&gt;</code></pre>
-    <h5>Viewport</h5>
-    <pre class="prettyprint"><code>&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;</code></pre>
-    <p>参考：<a href="https://developer.mozilla.org/zh-CN/docs/Mobile/Viewport_meta_tag" target="_blank">在移动浏览器中使用viewport元标签控制布局</a></p>
-    <h5>包含 MZUI CSS 文件</h5>
-    <pre class="prettyprint"><code>&lt;link href=&quot;css/mzui.min.css&quot; rel=&quot;stylesheet&quot;&gt;</code></pre>
-    <h5>包含 MZUI JS 文件（可选）</h5>
-    <p>如果没有用到 MZUI 中的 JavaScript 插件，则不需要包含 JS 文件。</p>
-    <pre class="prettyprint"><code>// MZUI 的 JavaScript 插件依赖 jQuery，请使用 jQuery 最新版本
-&lt;script src=&quot;js/lib/jquery/jquery-3.2.1.min.js&quot;&gt;&lt;/script&gt;;
-
-// 引入 MZUI 的 JS 文件
-&lt;script src=&quot;js/mzui.min.js&quot;&gt;&lt;/script&gt;;</code></pre>
+    <p>MZUI 可以只使用 CSS，也可以按需要引入 JavaScript 插件。以下路径相对于项目根目录；部署时请连同 <code>dist/fonts/</code> 保持资源目录关系。</p>
+    <h5>安装与构建</h5>
+    <pre class="prettyprint"><code>npm ci
+npm run build</code></pre>
+    <p>源码构建需要 Node.js 22.22.2+ 或 24.15.0+，推荐使用 <code>.nvmrc</code> 指定的 Node 24。构建、定制和验证命令见 <a href="scripts/README.md">构建说明</a>。现有项目迁移见 <a href="doc/MIGRATION.md">迁移指南</a>。</p>
+    <h5>只使用 CSS</h5>
+    <p>布局、按钮、表单外观等样式无需 JavaScript。采用 HTML5 文档类型和允许用户缩放的 viewport：</p>
+    <pre class="prettyprint"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;MZUI 示例&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;dist/css/mzui.min.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main class=&quot;box&quot;&gt;
+    &lt;h1&gt;你好，MZUI&lt;/h1&gt;
+    &lt;button class=&quot;btn primary&quot; type=&quot;button&quot;&gt;保存&lt;/button&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    <h5>使用经典 JavaScript 插件</h5>
+    <p>已验证 jQuery 3.7.1 和 4.0.0。使用包含 Ajax 的完整 jQuery 构建，并按以下顺序在页面底部加载；初始化代码放在它们之后：</p>
+    <pre class="prettyprint"><code>&lt;script src=&quot;dist/lib/jquery/jquery.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;dist/js/mzui.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+  $('#profileForm').ajaxform({timeout: 30000});
+&lt;/script&gt;</code></pre>
+    <p><code>npm run build</code> 生成的独立 jQuery 文件使用锁定的 4.0.0。已有应用也可以使用经过验证的 jQuery 3.7.1 文件替换第一条脚本，避免重复加载 jQuery。</p>
+    <p>也可以运行 <code>npm run build -- dist-jquery</code> 生成包含 jQuery 的脚本，然后仅加载该文件：</p>
+    <pre class="prettyprint"><code>&lt;script src=&quot;dist/js/mzui.with-jquery.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+    <p>上述两种脚本引入方式选择一种。没有使用 JS 插件时，不必加载其中任何一种。</p>
   </div>
 </div>
 
 <div class="section">
   <div class="heading">
-    <div class="title"><strong>Hello world</strong></div>
+    <div class="title"><strong>一个可访问的弹窗</strong></div>
   </div>
-  <pre class="prettyprint"><code>&lt;!DOCTYPE html&gt;
-&lt;html lang=&quot;zh-cn&quot;&gt;
-  &lt;head&gt;
-    &lt;meta charset=&quot;utf-8&quot;&gt;
-    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
-    &lt;title&gt;MZUI&lt;/title&gt;
+  <div class="box article">
+    <p>动作使用原生按钮，弹窗应有明确标题和关闭按钮。Display 会处理焦点进入、Tab 范围、Esc 关闭及关闭后的焦点恢复。</p>
+    <pre class="prettyprint"><code>&lt;button type=&quot;button&quot; class=&quot;btn primary&quot;
+        data-display=&quot;modal&quot; data-target=&quot;#profileDialog&quot;&gt;编辑资料&lt;/button&gt;
+&lt;div id=&quot;profileDialog&quot; class=&quot;modal hidden&quot;
+     role=&quot;dialog&quot; aria-labelledby=&quot;profileTitle&quot;&gt;
+  &lt;div class=&quot;heading&quot;&gt;
+    &lt;h2 id=&quot;profileTitle&quot; class=&quot;title&quot;&gt;编辑资料&lt;/h2&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-dismiss=&quot;display&quot;
+            aria-label=&quot;关闭编辑资料&quot;&gt;关闭&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;form id=&quot;profileForm&quot; class=&quot;box&quot; action=&quot;/profile&quot; method=&quot;post&quot;&gt;
+    &lt;div class=&quot;control&quot;&gt;
+      &lt;label for=&quot;profileName&quot;&gt;姓名&lt;/label&gt;
+      &lt;input id=&quot;profileName&quot; name=&quot;name&quot; class=&quot;input&quot; autocomplete=&quot;name&quot;&gt;
+    &lt;/div&gt;
+    &lt;button type=&quot;submit&quot; class=&quot;btn primary&quot;&gt;保存&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/div&gt;</code></pre>
+    <p><code>/profile</code> 是由应用提供的接口。普通激活使用原生 <code>click</code>，支持触摸、鼠标和键盘；不需要为同一个按钮再绑定 <code>touchstart</code>。</p>
+  </div>
+</div>
 
-    &lt;!-- MZUI CSS 文件 --&gt;
-    &lt;link href=&quot;css/mzui.min.css&quot; rel=&quot;stylesheet&quot;&gt;
-  &lt;/head&gt;
-  &lt;body&gt;
-    &lt;h1&gt;Hello, world!&lt;/h1&gt;
-
-    &lt;!-- MZUI 的 JavaScript 插件依赖 jQuery，请使用 jQuery 最新版本 --&gt;
-    &lt;script src=&quot;js/lib/jquery/jquery-3.2.1.min.js&quot;&gt;&lt;/script&gt;;
-    &lt;!-- 引入 MZUI 的 JS 文件 --&gt;
-    &lt;script src=&quot;js/mzui.min.js&quot;&gt;&lt;/script&gt;;
-  &lt;/body&gt;
-&lt;/html&gt;</code></pre>
+<div class="section">
+  <div class="heading">
+    <div class="title"><strong>主题、触控密度和安全区</strong></div>
+  </div>
+  <div class="box article">
+    <p>默认保留浅色主题、紧凑尺寸和 20px 根字号。需要跟随系统主题或扩大触控目标时，可以显式启用：</p>
+    <pre class="prettyprint"><code>&lt;html lang=&quot;zh-CN&quot; data-mzui-theme=&quot;system&quot; data-mzui-density=&quot;comfortable&quot;&gt;</code></pre>
+    <p>主题支持 <code>light</code>、<code>dark</code>、<code>system</code>。建议将主题设置在 <code>html</code> 上，使动态弹层继承相同主题。舒适密度将主要控件提高到至少 44px，不影响未启用的旧界面。</p>
+    <p>需要延伸到设备边缘的应用可选择 <code>viewport-fit=cover</code>，并在页面外壳添加 <code>safe-area</code>。安全区不会自动解决软键盘遮挡，仍需验证实际输入流程：</p>
+    <pre class="prettyprint"><code>&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+&lt;body class=&quot;safe-area with-nav-bottom&quot;&gt;
+  &lt;!-- 页面内容和底部导航 --&gt;
+&lt;/body&gt;</code></pre>
+    <p>自定义固定栏高度时，同步设置 <code>--mzui-bar-size</code>，保持内容补偿一致。完整设计约定见 <a href="DESIGN.md">设计说明</a>。</p>
+  </div>
 </div>

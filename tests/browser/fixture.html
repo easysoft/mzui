@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN" data-mzui-theme="light" data-mzui-density="comfortable">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>MZUI 交互回归</title>
+  <link rel="stylesheet" href="/build/verify/css/mzui.css">
+  <style>main{max-width:32rem;margin:auto;padding:1rem}.controls{display:flex;flex-wrap:wrap;gap:.5rem}dialog{border:0;border-radius:.3rem;background:var(--mzui-surface);color:var(--mzui-text)}.long{max-width:12rem}#scrollbox{height:8rem;overflow:auto;border:1px solid var(--mzui-border)}#scroll-content{height:20rem}.modal .box{max-height:60vh;overflow:auto}</style>
+</head>
+<body class="safe-area">
+<main>
+<h1>MZUI 交互回归</h1>
+<div class="controls"><button id="theme" class="btn">切换深色</button><button id="density" class="btn">切换紧凑尺寸</button></div>
+<h2>状态和尺寸</h2>
+<div class="controls"><button class="btn primary">主要操作</button><button class="btn success">成功状态</button><button class="btn warning">警告状态</button><button class="btn danger">危险操作</button></div>
+<p><button class="btn primary long">这是一段需要自动换行的较长按钮文字，不应被固定高度裁切</button></p>
+<h2>弹窗</h2>
+<div class="controls"><button id="open" class="btn primary" data-display="modal" data-target="#modal">打开弹窗</button><button id="outside" class="btn">弹窗外按钮</button><button id="toast" class="btn">显示文本消息</button></div>
+<div id="modal" class="modal hidden"><div class="heading"><strong id="modal-title" class="title">账户信息</strong><button class="btn" data-dismiss="display" aria-label="关闭弹窗">关闭</button></div><div class="box"><label for="modal-input">昵称</label><input id="modal-input" class="input" autocomplete="nickname"><button class="btn primary" data-dismiss="display">完成</button></div></div>
+<h2>异步表单</h2>
+<form id="form" method="post" action="/mock/form"><div class="form-message hidden"><div class="content"></div></div><div class="control"><label for="account">用户名</label><input id="account" name="account" class="input" value="test" autocomplete="username"><p id="help" class="help-text">示例请求仅提交给本地测试服务。</p></div><button class="btn primary" type="submit">保存</button></form><p id="result" role="status"></p>
+<h2>滚动状态</h2><div id="scrollbox"><div id="scroll-content">滚动容器</div></div><p id="scroll-status" role="status"></p>
+</main>
+<script src="/build/verify/lib/jquery/jquery.min.js"></script>
+<script src="/build/verify/js/mzui.js"></script>
+<script>
+$(function(){
+ var theme=new URLSearchParams(location.search).get('theme');if(['light','dark','system'].indexOf(theme)>=0)document.documentElement.setAttribute('data-mzui-theme',theme);
+ $('#theme').on('click',function(){var dark=document.documentElement.getAttribute('data-mzui-theme')==='dark';document.documentElement.setAttribute('data-mzui-theme',dark?'light':'dark');this.textContent=dark?'切换深色':'切换浅色';});
+ $('#density').on('click',function(){var comfortable=document.documentElement.getAttribute('data-mzui-density')==='comfortable';document.documentElement.setAttribute('data-mzui-density',comfortable?'compact':'comfortable');this.textContent=comfortable?'切换舒适尺寸':'切换紧凑尺寸';});
+ $('#toast').on('click',function(){$.messager.show('<b>应显示为文本</b>',{autoHide:5000});});
+ $('#form').ajaxform({onComplete:function(data){$('#result').text('请求状态：'+data.status);},messages:{error:'请求失败，请重试。',timeout:'请求超时，请重试。',parsererror:'返回内容无效，请重试。'}});
+ $('#scrollbox').listenScroll({listenScroll:function(){$('#scroll-status').text($('#scrollbox').hasClass('scroll-over')?'已到底':'尚未到底');}});
+});
+</script>
+</body></html>

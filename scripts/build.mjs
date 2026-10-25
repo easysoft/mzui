@@ -98,6 +98,10 @@ export async function build({name='dist',outdir=path.join(root,'dist'),noZepto=f
   }
   if(name==='all')for(const key of ['dist','dist-jquery','doc'])await bundle(key);
   else await bundle(name);
+  if(name === 'dist' || name === 'all') {
+    const {buildModules} = await import('./build-modules.mjs');
+    await buildModules(outdir,config,pkg);
+  }
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){

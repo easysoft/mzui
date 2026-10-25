@@ -1,69 +1,102 @@
 # MZUI
 
-为移动端设计，基于 Flex 的 UI 框架。
+轻量的移动 Web 界面基础：Flex 布局、可组合的 CSS 类、Less 定制，以及可选的交互组件。适合服务端页面、小型 Web 应用，也可以在现有前端工程中按需使用。
 
-示例和文档：http://zui.sexy/m/
+当前分支包含现代化改造。下面的新入口以本分支构建的包为准，不代表 npm、CDN 或线上文档已经发布。旧项目升级前请阅读 [迁移说明](doc/MIGRATION.md)。
 
-官方 ZUI QQ 群：384135104 项目和计划：http://zui.5upm.com/product-browse-1.html
+## 选择引入方式
 
-## 特色
+| 用途 | 入口 | 额外运行时依赖 |
+| --- | --- | --- |
+| 仅布局和控件外观 | `mzui/css` | 无 |
+| 原生交互 | `mzui` 或 `mzui/modal` 等组件入口 | 无 |
+| 既有 jQuery 插件 | `mzui/jquery`，显式调用 `install($)` | jQuery 完整版 3.7.1 或 4.0.0 |
+| 传统 script 页面 | `dist/js/mzui.min.js` | 先加载 jQuery |
+| 单文件兼容脚本 | `dist/js/mzui.with-jquery.min.js` | 已包含 jQuery，不要重复加载 |
 
- * 现代化：基于 Flex 设计，支持移动端全部主流浏览器，支持 Android 微信内置浏览器；
- * 灵活：独立的外观选项，适合大部分控件，满足多样的外观定制需求；
- * 可定制：所有内容可以按需使用，通过配置清单构建自定义版本；
- * 轻量：JS（mzui.min.js）压缩后在 20KB 左右，CSS（mzui.min.css）压缩后在 76KB 左右，启用 GZip 压缩之后会更小（css 16KB, js 8KB），JS 兼容范围以测试矩阵为准；
+`mzui/css` 不包含图标字体和可选动画。需要时分别导入 `mzui/css/icons`、`mzui/css/animations`；`mzui/css/full` 保留原有完整样式。图标样式通过相对路径加载 `dist/fonts/`，静态部署时请一起复制。复选框在 core CSS 下不依赖字体图标。
 
-![mzui-v1 0 0-5](https://cloud.githubusercontent.com/assets/472425/16789673/320a2f5e-48e2-11e6-883a-7aca4304bbc4.gif)
+### 原生模块
 
-## 快速使用
+在支持 npm 包导入的构建工具中：
 
-### NPM
+```js
+import 'mzui/css';
+import {Modal} from 'mzui/modal';
 
+const dialog = new Modal(document.querySelector('#profile'));
+document.querySelector('#open-profile').addEventListener('click', () => dialog.show());
+// 页面卸载时调用 dialog.destroy()。
 ```
-npm install mzui
+
+```html
+<button id="open-profile" class="btn primary" type="button">编辑资料</button>
+<dialog id="profile" aria-labelledby="profile-title">
+  <div class="heading">
+    <strong id="profile-title" class="title">编辑资料</strong>
+    <button class="btn" type="button" data-mzui-dismiss aria-label="关闭弹窗">关闭</button>
+  </div>
+  <div class="content box">表单或应用内容</div>
+</dialog>
 ```
 
-### Bower
+原生入口导出 `Modal`、`Toast`、`AjaxForm`、`ScrollObserver`，提供 ESM、CommonJS 和 TypeScript 声明。导入时不读取 DOM，实例化放在页面挂载后；所有组件都提供 `destroy()`。原生弹窗使用 `<dialog>`，原生表单使用 Fetch 和 FormData，没有自动重试和隐式 HTML 插入。详见 [原生 API](doc/NATIVE.md)。
 
+没有构建工具时，可以直接导入 `dist/esm/index.mjs` 或单组件文件；部署整个 `dist/esm/`，保留模块间的相对路径。
+
+### 经典 jQuery 插件
+
+```js
+import $ from 'jquery';
+import {install} from 'mzui/jquery';
+import 'mzui/css/full';
+install($);
+$('form').ajaxform({timeout: 30000});
 ```
-bower install mzui
+
+或者在传统页面依次加载：
+
+```html
+<link rel="stylesheet" href="dist/css/mzui.min.css">
+<script src="dist/lib/jquery/jquery.min.js"></script>
+<script src="dist/js/mzui.min.js"></script>
 ```
 
-## 浏览器兼容性
+默认构建附带锁定的 jQuery 4.0.0；3.7.1 仍参与兼容回归。Ajax Form 和远程 Display 需要完整 jQuery，不适用 slim。历史 Zepto 自定义入口保留，但不属于现代支持矩阵。
 
-支持的浏览器：
+## 移动体验与主题
 
- * Android Chrome：最新版；
- * iOS Safari：最新版；
- * Android 微信：最新版；
- * Windows 10 mobile Edge：最新版。
+原有类名、根字号 20px 和紧凑尺寸保留。新应用可以显式启用跟随系统的深浅色主题和舒适尺寸：
 
-可能会带来兼容性问题的特性包括：
+```html
+<html lang="zh-CN" data-mzui-theme="system" data-mzui-density="comfortable">
+```
 
- * [REM (root em) units](http://caniuse.com/#search=rem)
- * [Flexible Box Layout](http://caniuse.com/#search=flex)
- * [CSS3 2D Transforms](http://caniuse.com/#search=transform)
- * [CSS3 Transitions](http://caniuse.com/#search=transition)
- * [CSS3 Box-shadow](http://caniuse.com/#search=box-shadow)
+舒适模式的主要操作目标至少 44px，输入字号至少 16px。主题使用 `--mzui-*` 语义变量，提供键盘焦点、减少动画和强制色模式支持。固定栏和全屏页面可以用 `.safe-area` 启用设备安全区；软键盘、横屏及嵌入式浏览器仍需要真实设备验证。约定见 [DESIGN.md](DESIGN.md)。
 
-## 后续计划
+## 支持目标与验证范围
 
- * 为响应式开发增加更多的内容
- * 增加更多的场景示例
- * 增加轮播
- * 增加卡片控件
- * 增加轻量的路由功能
+- 构建：Node.js 22.22.2+ 或 24.15.0+，CI 配置覆盖 Node 22、24 的最新补丁版本；建议按 `.nvmrc` 使用 Node 24。
+- 浏览器目标：最近两个 Chrome、Edge、Firefox 版本，以及最近三个 Safari、iOS Safari 主版本，具体由 browserslist 管理。原生模块需要 Fetch、AbortController 和原生 dialog；不面向 IE 或旧 WebView。
+- jQuery：3.7.1、4.0.0 的自动化行为回归；原生入口和 CSS 不需要 jQuery。
+- Android 微信、小程序 WebView、iOS 软键盘、刘海和底部安全区按实际产品设备单独验收，不能从桌面测试推定通过。
 
-## 已知问题
+验证命令、实测结果与待验收项目见 [验证记录](doc/VALIDATION.md)。浏览器目标是维护范围，不是所有版本都已经测试通过的声明。
 
- * 行列混用栅格在 iOS safari 上不可用；
+## 开发
 
-## 桌面端方案推荐
+```sh
+npm ci
+npm run check
+npm run serve:test
+```
 
-欢迎使用 [ZUI: http://zui.sexy](http://zui.sexy)。
+`check` 在独立目录验证构建与实际打包结果，不覆盖工作区 `dist/`。测试页包括传统组件、原生模块和窄屏对照；所有示例请求都只发给本地测试服务。
 
+`npm run build` 会写入 `dist/`；本地发布准备使用 `npm run pack:local`，在干净的临时目录构建后把 tarball 放入 `build/packages/`。均不会自动发布或推送。命令、自定义构建和产物说明见 [构建说明](scripts/README.md)。
 
+MZUI 只负责界面与小型交互。路由、状态管理、业务请求策略、离线缓存和框架适配由应用按需选择，避免把它们变成使用基础 CSS 的前提。
 
-## 开发与验证
+## 相关项目
 
-使用 Node.js 22.12+（推荐 Node 24），执行 `npm ci`、`npm test`、`npm run build:check`。构建检查输出到 `build/verify/`，保留当前 `dist/`。详细命令与自定义构建见 [构建说明](scripts/README.md)。
+桌面端界面可以使用 [ZUI](https://www.openzui.com/)。历史示例：[MZUI 文档](http://zui.sexy/m/)。

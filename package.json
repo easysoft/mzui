@@ -26,35 +26,49 @@
   },
   "homepage": "http://zui.sexy/m/",
   "devDependencies": {
+    "@types/jquery": "4.0.1",
     "autoprefixer": "10.6.1",
     "esbuild": "0.28.2",
     "jquery": "3.7.1",
     "jquery4": "npm:jquery@4.0.0",
     "jsdom": "30.1.3",
     "less": "4.9.1",
-    "postcss": "8.5.31"
+    "postcss": "8.5.31",
+    "typescript": "7.0.2"
   },
   "files": [
-    "dist",
-    "assets",
-    "doc",
-    "src",
-    "index.html",
-    "CHANGES.md",
+    "dist/css",
+    "dist/js",
+    "dist/esm",
+    "dist/cjs",
+    "dist/fonts",
+    "dist/lib/jquery",
+    "src/less",
+    "types",
     "README.md",
-    "mzui.json",
+    "CHANGES.md",
     "LICENSE",
-    "scripts"
+    "doc/MIGRATION.md",
+    "doc/NATIVE.md",
+    "doc/VALIDATION.md",
+    "DESIGN.md",
+    "scripts/README.md"
   ],
   "engines": {
-    "node": ">=22.12.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "build:check": "node scripts/build.mjs --outdir build/verify",
+    "build": "node scripts/build.mjs all",
+    "build:check": "node scripts/build.mjs all --outdir build/verify",
     "test": "node --test tests/*.test.cjs",
     "test:build": "node --test tests/build.test.cjs",
-    "check": "npm run test:build && npm test && npm run build:check"
+    "check": "node --version && npm test && npm run test:jquery4 && npm run test:types && npm run test:package && npm run build:check",
+    "test:types": "tsc --strict --noEmit --target ES2020 --module NodeNext --moduleResolution NodeNext --lib ES2020,DOM tests/types/legacy.ts tests/types/native.ts",
+    "prepack": "npm run build",
+    "serve:test": "node scripts/serve-test.mjs",
+    "test:jquery4": "node scripts/test-jquery4.mjs",
+    "test:package": "node scripts/check-package.mjs",
+    "pack:local": "node scripts/check-package.mjs --pack-only"
   },
   "browserslist": [
     "last 2 Chrome versions",
@@ -62,5 +76,65 @@
     "last 2 Firefox versions",
     "last 3 Safari major versions",
     "last 3 iOS major versions"
+  ],
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.mjs",
+  "types": "./types/native.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/native.d.ts",
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/cjs/index.cjs"
+    },
+    "./jquery": {
+      "import": {
+        "types": "./types/jquery.d.mts",
+        "default": "./dist/esm/jquery.mjs"
+      },
+      "require": {
+        "types": "./types/jquery.d.ts",
+        "default": "./dist/cjs/jquery.cjs"
+      }
+    },
+    "./css": "./dist/css/mzui.core.css",
+    "./css/full": "./dist/css/mzui.css",
+    "./css/icons": "./dist/css/mzui.icons.css",
+    "./css/animations": "./dist/css/mzui.animations.css",
+    "./dist/*": "./dist/*",
+    "./less/*": "./src/less/*",
+    "./package.json": "./package.json",
+    "./modal": {
+      "types": "./types/modal.d.ts",
+      "import": "./dist/esm/modal.mjs",
+      "require": "./dist/cjs/modal.cjs"
+    },
+    "./toast": {
+      "types": "./types/toast.d.ts",
+      "import": "./dist/esm/toast.mjs",
+      "require": "./dist/cjs/toast.cjs"
+    },
+    "./ajax-form": {
+      "types": "./types/ajax-form.d.ts",
+      "import": "./dist/esm/ajax-form.mjs",
+      "require": "./dist/cjs/ajax-form.cjs"
+    },
+    "./scroll-observer": {
+      "types": "./types/scroll-observer.d.ts",
+      "import": "./dist/esm/scroll-observer.mjs",
+      "require": "./dist/cjs/scroll-observer.cjs"
+    }
+  },
+  "peerDependencies": {
+    "jquery": "^3.7.1 || ^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "jquery": {
+      "optional": true
+    }
+  },
+  "sideEffects": [
+    "**/*.css",
+    "./dist/js/*.js",
+    "**/*.less"
   ]
 }

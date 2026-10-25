@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN" data-mzui-theme="light" data-mzui-density="comfortable">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>MZUI 原生模块回归</title>
+  <link rel="stylesheet" href="/build/verify/css/mzui.core.css">
+  <style>main{max-width:32rem;margin:auto;padding:1rem}.controls{display:flex;flex-wrap:wrap;gap:.5rem}h2{margin-top:1rem}#scrollbox{height:7rem;overflow:auto;border:1px solid var(--mzui-border)}#scroll-content{height:22rem}#toast-region{position:fixed;bottom:1rem;left:0;right:0;pointer-events:none}#toast-region button{pointer-events:auto}#toast-region .messager{max-width:28rem;margin:.5rem auto}#events{overflow-wrap:anywhere}</style>
+</head>
+<body class="safe-area"><main>
+<h1>MZUI 原生模块回归</h1>
+<p>本页只加载 core CSS 和 ES Module，无 jQuery 和图标字体。</p>
+<div class="controls"><button id="theme" class="btn">切换深色</button><button id="toast" class="btn">显示文本通知</button></div>
+<h2>原生 dialog</h2>
+<div class="controls"><button id="open" class="btn primary">打开原生弹窗</button><button id="outside" class="btn">另一操作</button></div>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="heading"><strong id="dialog-title" class="title">编辑资料</strong><button class="btn" data-mzui-dismiss aria-label="关闭弹窗">关闭</button></div>
+  <div class="content box"><label for="nickname">昵称</label><input id="nickname" class="input" autocomplete="nickname"><button id="reopen" class="btn">原生关闭并立即重开</button><button id="close-focus" class="btn">关闭并转至另一操作</button></div>
+</dialog>
+<p id="events" role="status">等待打开</p>
+<h2>Fetch 表单</h2>
+<form id="form" action="/mock/form" method="post">
+  <div class="control"><label for="account">用户名</label><input id="account" class="input" name="account" value="example" required autocomplete="username"></div>
+  <input type="hidden" name="action" value="field-action"><input type="hidden" name="method" value="field-method"><input type="hidden" name="elements" value="field-elements"><input type="hidden" name="reportValidity" value="field-validity">
+  <button class="btn primary" type="submit">保存资料</button><button id="abort" class="btn" type="button">取消请求</button>
+</form>
+<p id="form-status" role="status">等待提交</p>
+<h2>原生复选框与滚动观察</h2>
+<div class="checkbox"><input id="agree" type="checkbox" checked><label for="agree">无需字体图标的复选框</label></div>
+<div id="scrollbox" tabindex="0" aria-label="滚动示例"><div id="scroll-content">使用键盘 End 或滚动至底部。</div></div><p id="scroll-status" role="status"></p>
+</main><div id="toast-region"></div>
+<script type="module" src="native.mjs"></script>
+</body></html>

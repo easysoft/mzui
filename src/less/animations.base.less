@@ -1,0 +1,10 @@
+// Shared visibility and loading state must work without optional entrance animations.
+.collapse {
+  display: none;
+  &.in {display: block;}
+}
+
+@keyframes spin {
+  0% {transform: rotate(0deg);}
+  100% {transform: rotate(359deg);}
+}
