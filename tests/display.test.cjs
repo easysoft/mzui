@@ -1,0 +1,322 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {JSDOM} = require('jsdom');
+
+async function setup(t, markup = '') {
+    const dom = new JSDOM('<!doctype html><html><body>' + markup + '</body></html>', {
+        url: 'https://example.test/', runScripts: 'outside-only', pretendToBeVisual: true
+    });
+    const window = dom.window;
+    window.jQuery = window.$ = (process.env.MZUI_TEST_JQUERY === '4' ? require('jquery4/factory').jQueryFactory : require('jquery'))(window);
+    for (const name of ['utils', 'display', 'display.plugs']) {
+        window.eval(fs.readFileSync(path.join(__dirname, '../src/js/' + name + '.js'), 'utf8'));
+    }
+    window.$.Display.DEFAULT.plugSkin = false;
+    window.$.messager.options.plugSkin = false;
+    await new Promise(resolve => window.$(resolve));
+    t.after(() => window.close());
+    return {window, document: window.document, $: window.$};
+}
+
+function clock(window) {
+    let now = 0, nextId = 0;
+    const pending = new Map();
+    window.setTimeout = (fn, delay = 0) => {
+        const id = ++nextId;
+        pending.set(id, {fn, at: now + Number(delay)});
+        return id;
+    };
+    window.clearTimeout = id => pending.delete(id);
+    return {
+        tick(ms) {
+            const end = now + ms;
+            while (true) {
+                const due = [...pending].filter(([, timer]) => timer.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
+                if (!due) break;
+                now = due[1].at;
+                pending.delete(due[0]);
+                due[1].fn();
+            }
+            now = end;
+        }
+    };
+}
+
+function mockAjax($) {
+    const requests = [];
+    $.ajax = options => {
+        const xhr = {abort() { options.error?.(xhr, 'abort', 'abort'); options.complete?.(xhr, 'abort'); }};
+        requests.push({options, xhr});
+        return xhr;
+    };
+    return requests;
+}
+
+function panel($, extra = {}) {
+    return new $.Display(Object.assign({target: '#panel', animate: false, duration: 0, plugSkin: false, plugDisplay: false}, extra));
+}
+
+test('new message receives its full auto-hide duration', async t => {
+    const {window, $} = await setup(t);
+    const time = clock(window);
+    $.messager.show('A', {animate: false, duration: 0, autoHide: 5000});
+    time.tick(1000);
+    $.messager.show('B', {animate: false, duration: 0, autoHide: 5000});
+    time.tick(4000);
+    assert.equal($('.messager .title').text(), 'B');
+    assert.equal($.messager.isShow(), true);
+    time.tick(1000);
+    assert.equal($.messager.isShow(), false);
+});
+
+test('messages treat markup as text unless trusted HTML is explicitly requested', async t => {
+    const {$} = await setup(t);
+    $.messager.show('<b>unsafe</b>', {animate: false});
+    assert.equal($('.messager .title').text(), '<b>unsafe</b>');
+    assert.equal($('.messager b').length, 0);
+    assert.equal($('.messager [data-dismiss]').attr('aria-label'), '关闭');
+    $.messager.show('<b>trusted</b>', {animate: false, contentType: 'html'});
+    assert.equal($('.messager b').text(), 'trusted');
+});
+
+test('replaced and hidden remote requests cannot update content or emit loaded', async t => {
+    const {$} = await setup(t, '<div id="panel"></div>');
+    const requests = mockAjax($);
+    let loaded = 0;
+    const display = panel($, {loaded: () => loaded++});
+    display.show({remote: '/a'});
+    display.show({remote: '/b'});
+    assert.equal(loaded, 0);
+    requests[0].options.success('stale');
+    requests[0].options.complete(requests[0].xhr, 'success');
+    assert.notEqual($('#panel').text(), 'stale');
+    assert.equal($('#panel').hasClass('loading'), true);
+    display.hide();
+    requests[1].options.success('late');
+    requests[1].options.complete(requests[1].xhr, 'success');
+    assert.equal(loaded, 0);
+    assert.equal($('#panel').hasClass('hidden'), true);
+    assert.notEqual($('#panel').text(), 'late');
+    assert.equal($('body').hasClass('has-display-loading'), false);
+});
+
+test('remote errors render the documented fallback without claiming loaded', async t => {
+    const {$} = await setup(t, '<div id="panel">old content</div>');
+    const requests = mockAjax($);
+    let loaded = 0, failed = 0;
+    const display = panel($, {loaded: () => loaded++, remoteError: () => { failed++; return 'Please retry'; }});
+    display.show({remote: '/broken'});
+    requests[0].options.error(requests[0].xhr, 'error', new Error('offline'));
+    requests[0].options.complete(requests[0].xhr, 'error');
+    assert.equal($('#panel').text(), 'Please retry');
+    assert.equal($('#panel').hasClass('loading'), false);
+    assert.equal($('#panel').hasClass('in'), true);
+    assert.equal(loaded, 0);
+    assert.equal(failed, 1);
+});
+
+test('concurrent displays preserve the shared loading state', async t => {
+    const {$} = await setup(t, '<div id="panel"></div><div id="second"></div>');
+    const requests = mockAjax($);
+    panel($).show({remote: '/a'});
+    panel($, {target: '#second'}).show({remote: '/b'});
+    requests[0].options.success('A');
+    requests[0].options.complete(requests[0].xhr, 'success');
+    assert.equal($('body').hasClass('has-display-loading'), true);
+    requests[1].options.success('B');
+    requests[1].options.complete(requests[1].xhr, 'success');
+    assert.equal($('body').hasClass('has-display-loading'), false);
+});
+
+test('destroy cancels work and releases only the instance events and data', async t => {
+    const {window, $} = await setup(t, '<button id="trigger">Open</button><div id="panel"></div>');
+    const requests = mockAjax($);
+    const time = clock(window);
+    let otherClicks = 0, loaded = 0;
+    $('#trigger').on('click.other', () => otherClicks++).display({target: '#panel', trigger: 'click', animate: false, loaded: () => loaded++});
+    const display = $('#trigger').data('mzui.display');
+    display.show({remote: '/a'});
+    const name = display.options.name;
+    display.destroy();
+    display.destroy();
+    requests[0].options.success('late');
+    requests[0].options.complete(requests[0].xhr, 'success');
+    time.tick(10000);
+    $('#trigger').trigger('click');
+    assert.equal(otherClicks, 1);
+    assert.equal(loaded, 0);
+    assert.equal($.Display.all[name], undefined);
+    assert.equal($('#trigger').data('mzui.display'), undefined);
+    assert.equal($('#panel').hasClass('hidden'), true);
+});
+
+const modalMarkup = '<button id="trigger">Open</button><button id="outside">Outside</button><div id="panel" class="hidden"><h2 id="heading">Settings</h2><button id="first">First</button><input id="last"></div>';
+
+test('modal names itself, enters focus, contains Tab, and restores focus on Escape', async t => {
+    const {window, document, $} = await setup(t, modalMarkup);
+    document.querySelector('#trigger').focus();
+    const display = panel($, {display: 'modal', element: $('#trigger')});
+    display.show();
+    assert.equal($('#panel').attr('role'), 'dialog');
+    assert.equal($('#panel').attr('aria-modal'), 'true');
+    assert.equal($('#panel').attr('aria-labelledby'), 'heading');
+    assert.equal(document.activeElement.id, 'first');
+    document.querySelector('#last').focus();
+    const tab = new window.KeyboardEvent('keydown', {key: 'Tab', bubbles: true, cancelable: true});
+    document.activeElement.dispatchEvent(tab);
+    assert.equal(document.activeElement.id, 'first');
+    assert.equal(tab.defaultPrevented, true);
+    document.querySelector('#outside').focus();
+    assert.equal(document.activeElement.id, 'first');
+    document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+    assert.equal(display.isShow(), false);
+    assert.equal(document.activeElement.id, 'trigger');
+    assert.equal($('#outside').attr('inert'), undefined);
+});
+
+test('only the top modal handles Escape and nested focus restores correctly', async t => {
+    const {window, document, $} = await setup(t, modalMarkup + '<div id="second" class="hidden"><button id="nested">Nested</button></div>');
+    document.querySelector('#trigger').focus();
+    const first = panel($, {display: 'modal'});
+    const second = panel($, {display: 'modal', target: '#second', ariaLabel: 'Second dialog'});
+    first.show();
+    second.show();
+    assert.equal(document.activeElement.id, 'nested');
+    document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+    assert.equal(second.isShow(), false);
+    assert.equal(first.isShow(), true);
+    assert.equal(document.activeElement.id, 'first');
+    first.hide();
+    assert.equal(document.activeElement.id, 'trigger');
+});
+
+test('delegated close buttons dismiss without changing the window name', async t => {
+    const {$} = await setup(t, '<div id="panel"><button data-dismiss="display">Close</button></div>');
+    const display = panel($);
+    display.show();
+    const originalName = $.Display.all[display.options.name].options.name;
+    $('#panel button').trigger($.TapName);
+    assert.equal(display.isShow(), false);
+    assert.notEqual($('#panel')[0].ownerDocument.defaultView.name, originalName);
+});
+
+
+test('an empty modal traps Shift+Tab and keyboard:false only disables Escape', async t => {
+    const {window, document, $} = await setup(t, '<button id="trigger">Open</button><div id="panel"></div>');
+    const display = panel($, {display: 'modal', keyboard: false, element: $('#trigger')});
+    display.show();
+    assert.equal(document.activeElement.id, 'panel');
+    const tab = new window.KeyboardEvent('keydown', {key: 'Tab', shiftKey: true, bubbles: true, cancelable: true});
+    document.activeElement.dispatchEvent(tab);
+    assert.equal(tab.defaultPrevented, true);
+    assert.equal(document.activeElement.id, 'panel');
+    document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+    assert.equal(display.isShow(), true);
+    display.destroy();
+    assert.equal(document.activeElement.id, 'trigger');
+});
+
+test('reopening during the hide animation does not lose the new target', async t => {
+    const {window, $} = await setup(t);
+    const time = clock(window);
+    $.messager.show('first', {duration: 100, autoHide: false});
+    time.tick(10);
+    $.messager.hide();
+    time.tick(20);
+    $.messager.show('second', {duration: 100, autoHide: false});
+    time.tick(200);
+    assert.equal($.messager.isShow(), true);
+    assert.equal($('.messager .title').text(), 'second');
+});
+
+test('modal teardown preserves pre-existing background accessibility attributes', async t => {
+    const {$} = await setup(t, '<aside id="unavailable" inert aria-hidden="true">Hidden</aside>' + modalMarkup);
+    const display = panel($, {display: 'modal'});
+    display.show();
+    display.hide();
+    assert.equal($('#unavailable').attr('inert'), '');
+    assert.equal($('#unavailable').attr('aria-hidden'), 'true');
+    assert.equal($('#outside').attr('aria-hidden'), undefined);
+});
+
+
+test('toggle can hide an initially visible target without creating a new one', async t => {
+    const {$} = await setup(t, '<div id="panel" class="in">Existing content</div>');
+    const display = panel($);
+    assert.equal(display.isShow(), true);
+    display.toggle();
+    assert.equal($('#panel').hasClass('hidden'), true);
+    assert.equal($('#panel').hasClass('in'), false);
+    display.toggle();
+    assert.equal(display.isShow(), true);
+    assert.equal($('#panel').text(), 'Existing content');
+});
+
+test('shown retries a browser-rejected initial focus without stealing an in-modal focus', async t => {
+    const {window, document, $} = await setup(t, modalMarkup);
+    const time = clock(window);
+    const first = document.querySelector('#first');
+    const focus = first.focus.bind(first);
+    let attempts = 0;
+    first.focus = function() { if(attempts++) focus(); };
+    const display = panel($, {display: 'modal', animate: true, duration: 100});
+    document.querySelector('#trigger').focus();
+    display.show();
+    time.tick(10);
+    assert.equal(attempts, 1);
+    assert.equal(document.activeElement.id, 'trigger');
+    time.tick(150);
+    assert.equal(document.activeElement.id, 'first');
+    display.hide();
+    time.tick(150);
+    display.show();
+    time.tick(10);
+    document.querySelector('#last').focus();
+    time.tick(150);
+    assert.equal(document.activeElement.id, 'last');
+});
+
+test('throwing remote success handlers release loading even if jQuery skips complete', async t => {
+    const {$} = await setup(t, '<div id="panel"></div>');
+    const requests = mockAjax($);
+    const display = panel($);
+    display.show({remote: {url: '/a', success() { throw new Error('consumer failure'); }}});
+    assert.throws(() => requests[0].options.success('Content', 'success', requests[0].xhr), /consumer failure/);
+    assert.equal($('#panel').hasClass('loading'), false);
+    assert.equal($('#panel').attr('aria-busy'), undefined);
+    assert.equal($('body').hasClass('has-display-loading'), false);
+    assert.equal(display.xhr, null);
+});
+
+test('throwing remote error handlers release only their own loading state', async t => {
+    const {$} = await setup(t, '<div id="panel"></div><div id="second"></div>');
+    const requests = mockAjax($);
+    panel($).show({remote: '/a', remoteError() { throw new Error('error renderer failure'); }});
+    panel($, {target: '#second'}).show({remote: '/b'});
+    assert.throws(() => requests[0].options.error(requests[0].xhr, 'error', 'offline'), /error renderer failure/);
+    assert.equal($('#panel').hasClass('loading'), false);
+    assert.equal($('#second').hasClass('loading'), true);
+    assert.equal($('body').hasClass('has-display-loading'), true);
+    requests[1].options.success('B', 'success', requests[1].xhr);
+    requests[1].options.complete(requests[1].xhr, 'success');
+    assert.equal($('body').hasClass('has-display-loading'), false);
+});
+
+test('a callback that starts a new request cannot clear the new loading state', async t => {
+    const {$} = await setup(t, '<div id="panel"></div>');
+    const requests = mockAjax($);
+    const display = panel($);
+    display.show({remote: {url: '/a', success() {
+        display.show({remote: '/b'});
+        throw new Error('old callback');
+    }}});
+    assert.throws(() => requests[0].options.success('A', 'success', requests[0].xhr), /old callback/);
+    assert.equal($('#panel').hasClass('loading'), true);
+    assert.equal(display.xhr, requests[1].xhr);
+    requests[1].options.success('B', 'success', requests[1].xhr);
+    requests[1].options.complete(requests[1].xhr, 'success');
+    assert.equal($('#panel').text(), 'B');
+    assert.equal($('body').hasClass('has-display-loading'), false);
+});

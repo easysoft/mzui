@@ -59,12 +59,14 @@
                 animate: (options.animate === undefined || options.animate === true) ? 'scale-suggest fade' : options.animate,
                 // backdrop: isUndefinedThen(options.backdrop, 'clean'),
                 closeButton: isUndefinedThen(options.closeButton, true),
+                contentType: isUndefinedThen(options.contentType, 'text'),
                 template: function(content, options) {
                     var $messager = $(options.source || '<div class="messager list-item"/>');
-                    if(options.icon) $messager.append('<div class="avatar"><i class="icon icon-' + options.icon + '"/></div>');
-                    $messager.append('<div class="title">' + content + '</div>');
+                    $messager.attr({'role': 'status', 'aria-live': 'polite', 'aria-atomic': 'true'});
+                    if(options.icon) $messager.append($('<div class="avatar"/>').append($('<i/>').addClass('icon icon-' + options.icon).attr('aria-hidden', 'true')));
+                    $messager.append($('<div class="title"/>')[options.contentType === 'html' ? 'html' : 'text'](content));
                     if(options.closeButton) {
-                        $messager.append('<button class="btn muted" type="button" data-dismiss="display"><i class="icon icon-remove"></i></button>');
+                        $messager.append($('<button class="btn muted" type="button" data-dismiss="display"><i class="icon icon-remove" aria-hidden="true"></i></button>').attr('aria-label', options.closeLabel || '关闭'));
                     }
                     return $messager.addClass(options.type || 'gray');
                 },
@@ -83,7 +85,7 @@
                 },
                 target: isUndefinedThen(options.target, '!new'),
                 targetClass: 'modal ' + (options.targetClass || ''),
-                placement: isUndefinedThen(options.placement, $.TapName === 'tap' ? 'bottom' : 'center'),
+                placement: isUndefinedThen(options.placement, window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'bottom' : 'center'),
                 activeClass: isUndefinedThen(options.activeClass, 'open')
             });
         },
