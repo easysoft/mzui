@@ -42,22 +42,40 @@
       @shadowColor 40px 40px;
 }
 
-.color-variant(@color) {
+.color-variant(@color, @foreground: contrast(@color, #000, #fff, 18%), @textColor: @color, @name: false) {
   background-color: @color!important;
   border-color: @color!important;
-  color: #fff!important;
+  color: @foreground!important;
+
+  & when not (@name = false) {
+    background-color: var(~"--mzui-@{name}", @color)!important;
+    border-color: var(~"--mzui-@{name}", @color)!important;
+    color: var(~"--mzui-on-@{name}", @foreground)!important;
+  }
 
   &.hover:hover,
-  tr&:hover {background-color: darken(@color, 5%)!important;}
+  tr&:hover {
+    background-color: darken(@color, 5%)!important;
+    color: contrast(darken(@color, 5%), #000, #fff, 18%)!important;
+  }
 
   &.outline {
     background-color: transparent!important;
-    color: @color!important;
+    color: @textColor!important;
+    border-color: @textColor!important;
+    & when not (@name = false) {
+      color: var(~"--mzui-text-@{name}", @textColor)!important;
+      border-color: var(~"--mzui-text-@{name}", @textColor)!important;
+    }
 
     &.hover-solid:hover,
     .active {
-      color: #fff!important;
+      color: @foreground!important;
       background-color: @color!important;
+      & when not (@name = false) {
+        color: var(~"--mzui-on-@{name}", @foreground)!important;
+        background-color: var(~"--mzui-@{name}", @color)!important;
+      }
     }
   }
 
@@ -66,9 +84,10 @@
   }
 }
 
-.color-pale-variant(@color, @darkColor: @color-fore) {
+.color-pale-variant(@color, @darkColor: @color-fore, @name: false) {
   background-color: @color!important;
   border-color: @color!important;
+  color: @darkColor;
 
   &.hover-solid:hover,
   tr&:hover {
@@ -78,7 +97,12 @@
   &.outline {
     background-color: transparent!important;
     border-color: @color!important;
-    color: @color!important;
+    color: @darkColor!important;
+    border-color: @darkColor!important;
+    & when not (@name = false) {
+      color: var(~"--mzui-text-@{name}", @darkColor)!important;
+      border-color: var(~"--mzui-text-@{name}", @darkColor)!important;
+    }
     &.hover-solid:hover {
       color: @color;
       background-color: @darkColor!important;

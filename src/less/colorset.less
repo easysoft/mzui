@@ -64,3 +64,24 @@
 @color-info-pale:            @color-blue-pale;
 @color-important-pale:       @color-brown-pale;
 @color-special-pale:         @color-purple-pale;
+
+// Solid foregrounds and text colors are separate roles: bright fills keep their identity.
+@color-on-primary:           contrast(@color-primary, #000, #fff, 18%);
+@color-on-secondary:         contrast(@color-secondary, #000, #fff, 18%);
+@color-on-accent:            contrast(@color-accent, #000, #fff, 18%);
+@color-on-success:           contrast(@color-success, #000, #fff, 18%);
+@color-on-warning:           contrast(@color-warning, #000, #fff, 18%);
+@color-on-danger:            contrast(@color-danger, #000, #fff, 18%);
+@color-on-info:              contrast(@color-info, #000, #fff, 18%);
+@color-on-important:         contrast(@color-important, #000, #fff, 18%);
+@color-on-special:           contrast(@color-special, #000, #fff, 18%);
+
+@color-text-primary:         #1b5fc6;
+@color-text-secondary:       @color-secondary;
+@color-text-accent:          #865306;
+@color-text-success:         #207528;
+@color-text-warning:         #865306;
+@color-text-danger:          #b32e18;
+@color-text-info:            #006d7c;
+@color-text-important:       #805020;
+@color-text-special:         #7955ac;

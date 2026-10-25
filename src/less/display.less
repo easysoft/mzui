@@ -67,7 +67,7 @@ body[class*=" display-show-"] {
   left: 50%;
   margin-left: -@arrow-size;
   border-width: 0 @arrow-size @arrow-size @arrow-size;
-  border-color: transparent transparent #fff transparent;  
+  border-color: transparent transparent var(--mzui-surface, #fff) transparent;
 }
 
 .arrow-bottom:before {
@@ -75,7 +75,7 @@ body[class*=" display-show-"] {
   left: 50%;
   margin-left: -@arrow-size;
   border-width: @arrow-size @arrow-size 0 @arrow-size;
-  border-color: #fff transparent transparent transparent;  
+  border-color: var(--mzui-surface, #fff) transparent transparent transparent;
 }
 
 .arrow-right:before {
@@ -83,7 +83,7 @@ body[class*=" display-show-"] {
   left: 100%;
   margin-top: -@arrow-size;
   border-width: @arrow-size 0 @arrow-size @arrow-size;
-  border-color: transparent transparent transparent #fff;  
+  border-color: transparent transparent transparent var(--mzui-surface, #fff);
 }
 
 .arrow-left:before {
@@ -91,5 +91,5 @@ body[class*=" display-show-"] {
   left: -@arrow-size;
   margin-top: -@arrow-size;
   border-width: @arrow-size @arrow-size @arrow-size 0;
-  border-color: transparent #fff transparent transparent;
+  border-color: transparent var(--mzui-surface, #fff) transparent transparent;
 }

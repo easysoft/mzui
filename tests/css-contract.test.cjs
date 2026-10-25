@@ -1,0 +1,77 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const less = require('less');
+const root = path.resolve(__dirname, '..');
+const compile = async () => (await less.render(['colorset', 'variables', 'mixins', 'scaffolding', 'animations', 'icons/icons.variables', 'buttons', 'forms', 'navs', 'heading', 'display', 'display.plugs', 'skin'].map(name => `@import "${name}.less";`).join('\n'), {paths: [path.join(root, 'src/less')], math: 'always'})).css;
+function luminance(hex) {
+  const rgb = hex.replace('#', '').match(/../g).map(value => parseInt(value, 16) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+  return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
+}
+function contrast(a, b) { const values = [luminance(a), luminance(b)].sort((a,b) => b-a); return (values[0] + .05) / (values[1] + .05); }
+function declarations(css, selector) {
+  const rule = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(match => match[1].split(',').map(s=>s.trim()).includes(selector));
+  assert.ok(rule, `Missing ${selector}`);
+  return rule[2];
+}
+function token(block, name) {
+  const value = block.match(new RegExp(`--mzui-${name}:\\s*(#[a-f0-9]+)`, 'i'))?.[1];
+  assert.ok(value, `Missing ${name}`);
+  return value.length === 4 ? '#' + value.slice(1).split('').map(c=>c+c).join('') : value;
+}
+test('semantic text and solid foregrounds meet normal-text contrast in both themes', async () => {
+  const css = await compile();
+  const light = declarations(css, ':root');
+  const dark = declarations(css, '[data-mzui-theme="dark"]');
+  for (const name of ['primary','success','warning','info','danger','important','special','secondary','accent']) {
+    assert.ok(contrast(token(light,name), token(light,`on-${name}`)) >= 4.5, `${name} solid`);
+    for (const block of [light, dark]) assert.ok(contrast(token(block,`text-${name}`), token(block,'surface')) >= 4.5, `${name} text`);
+  }
+  assert.match(css, /\.primary\.outline[\s\S]*?var\(--mzui-text-primary/);
+  assert.match(declarations(css, '.arrow-top:before'), /var\(--mzui-surface/);
+});
+test('comfortable density and safe-area layout are explicit opt-ins', async () => {
+  const css = await compile();
+  assert.match(declarations(css, '.btn'), /min-height: 1\.5rem/);
+  assert.doesNotMatch(declarations(css, '.btn'), /(?:^|;)\s*height:/);
+  assert.match(css, /\[data-mzui-density="comfortable"\] \.btn/);
+  assert.match(css, /--mzui-control-size: 2\.2rem/);
+  assert.match(css, /\.safe-area\.with-nav-bottom/);
+  assert.match(css, /env\(safe-area-inset-bottom, 0px\)/);
+});
+test('focus, forced-colors and reduced-motion preserve accessible state changes', async () => {
+  const css = await compile();
+  assert.match(css, /:focus-visible/);
+  assert.match(declarations(css, '.btn:focus-visible'), /outline: 2px solid var\(--mzui-focus/);
+  assert.match(declarations(css, '.input:focus-visible'), /outline: 2px solid var\(--mzui-focus/);
+  assert.match(css, /@media \(forced-colors: active\)/);
+  assert.match(css, /outline: 2px solid Highlight/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(css, /animation: none\s*!important/);
+  assert.doesNotMatch(css, /0\.01ms/);
+});
+test('documented fields have unique labels and errors are linked', () => {
+  const {JSDOM} = require('jsdom');
+  const doc = new JSDOM(fs.readFileSync(path.join(root, 'doc/part/form.html'), 'utf8')).window.document;
+  const ids = [...doc.querySelectorAll('[id]')].map(el=>el.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const input of doc.querySelectorAll('input, select, textarea')) assert.ok(input.labels.length > 0, `Missing label: ${input.name}`);
+  for (const label of doc.querySelectorAll('label[for]')) assert.ok(label.control, `Unmatched label: ${label.htmlFor}`);
+  for (const input of doc.querySelectorAll('[aria-invalid="true"]')) assert.ok(doc.getElementById(input.getAttribute('aria-describedby')));
+  assert.equal(doc.querySelectorAll('fieldset > legend').length, 2);
+});
+test('display examples use keyboard reachable action buttons', () => {
+  const {JSDOM} = require('jsdom');
+  const doc = new JSDOM(fs.readFileSync(path.join(root, 'doc/part/display-examples.html'), 'utf8')).window.document;
+  assert.equal(doc.querySelectorAll('a[data-display]:not([href]), a[data-dismiss]:not([href])').length, 0);
+  for (const button of doc.querySelectorAll('[data-dismiss="display"]')) assert.ok(button.getAttribute('aria-label') || button.textContent.trim());
+  for (const code of doc.querySelectorAll('pre code')) {
+    if (!code.textContent.trim().startsWith('<')) continue;
+    const example = new JSDOM(code.textContent).window.document;
+    assert.equal(example.querySelectorAll('a[data-display]:not([href]), a[data-dismiss]:not([href])').length, 0);
+  }
+  const dialog = doc.getElementById('target4');
+  assert.equal(dialog.getAttribute('role'), 'dialog');
+  assert.ok(doc.getElementById(dialog.getAttribute('aria-labelledby')));
+});

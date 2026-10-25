@@ -2,6 +2,8 @@
 // Scaffolding
 // --------------------------------------------------
 
+@import "theme.less";
+
 
 // Body reset
 
@@ -22,7 +24,9 @@ body {
   font-size: @font-size-base;
   line-height: @line-height-base;
   color: @text-color;
+  color: var(--mzui-text, @text-color);
   background-color: @page-background-color;
+  background-color: var(--mzui-page, @page-background-color);
 }
 
 

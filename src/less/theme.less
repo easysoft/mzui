@@ -1,0 +1,92 @@
+// Runtime semantic tokens. Less colors remain the authoring defaults.
+.mzui-light-theme() {
+  color-scheme: light;
+  --mzui-page: #f1f1f1;
+  --mzui-surface: @color-back;
+  --mzui-surface-muted: #f1f1f1;
+  --mzui-text: @color-fore;
+  --mzui-text-muted: #666;
+  --mzui-border: #767676;
+  --mzui-divider: #ddd;
+  --mzui-focus: #1b5fc6;
+  --mzui-scrollbar: #767676;
+  --mzui-primary: @color-primary;
+  --mzui-on-primary: @color-on-primary;
+  --mzui-text-primary: @color-text-primary;
+  --mzui-secondary: @color-secondary;
+  --mzui-on-secondary: @color-on-secondary;
+  --mzui-text-secondary: @color-text-secondary;
+  --mzui-accent: @color-accent;
+  --mzui-on-accent: @color-on-accent;
+  --mzui-text-accent: @color-text-accent;
+  --mzui-success: @color-success;
+  --mzui-on-success: @color-on-success;
+  --mzui-text-success: @color-text-success;
+  --mzui-warning: @color-warning;
+  --mzui-on-warning: @color-on-warning;
+  --mzui-text-warning: @color-text-warning;
+  --mzui-danger: @color-danger;
+  --mzui-on-danger: @color-on-danger;
+  --mzui-text-danger: @color-text-danger;
+  --mzui-info: @color-info;
+  --mzui-on-info: @color-on-info;
+  --mzui-text-info: @color-text-info;
+  --mzui-important: @color-important;
+  --mzui-on-important: @color-on-important;
+  --mzui-text-important: @color-text-important;
+  --mzui-special: @color-special;
+  --mzui-on-special: @color-on-special;
+  --mzui-text-special: @color-text-special;
+}
+.mzui-dark-theme() {
+  color-scheme: dark;
+  --mzui-page: #15191f;
+  --mzui-surface: #222831;
+  --mzui-surface-muted: #303844;
+  --mzui-text: #f0f3f7;
+  --mzui-text-muted: #bbc4d0;
+  --mzui-border: #8b96a5;
+  --mzui-divider: #4f5b6b;
+  --mzui-focus: #9bc1ff;
+  --mzui-scrollbar: #8b96a5;
+  --mzui-text-primary: #9bc1ff;
+  --mzui-text-secondary: #9bc1ff;
+  --mzui-text-accent: #ffd18a;
+  --mzui-text-success: #8ddb93;
+  --mzui-text-warning: #ffd18a;
+  --mzui-text-danger: #ffad9c;
+  --mzui-text-info: #80d6e2;
+  --mzui-text-important: #e4bd99;
+  --mzui-text-special: #ccb7ed;
+}
+:root,
+[data-mzui-theme="light"],
+[data-mzui-theme="system"] {
+  .mzui-light-theme();
+  --mzui-control-size: @btn-size;
+  --mzui-bar-size: 2.4rem;
+}
+[data-mzui-theme="dark"] {.mzui-dark-theme();}
+@media (prefers-color-scheme: dark) {
+  [data-mzui-theme="system"] {.mzui-dark-theme();}
+}
+[data-mzui-theme] {
+  color: var(--mzui-text);
+  background-color: var(--mzui-page);
+  scrollbar-color: var(--mzui-scrollbar) var(--mzui-surface-muted);
+}
+html {
+  scrollbar-color: var(--mzui-scrollbar) var(--mzui-surface-muted);
+  scrollbar-width: auto;
+}
+* {
+  scrollbar-color: inherit;
+  scrollbar-width: inherit;
+}
+::-webkit-scrollbar {width: 12px; height: 12px;}
+::-webkit-scrollbar-track {background: var(--mzui-surface-muted);}
+::-webkit-scrollbar-thumb {
+  background: var(--mzui-scrollbar);
+  border: 3px solid var(--mzui-surface-muted);
+  border-radius: 8px;
+}

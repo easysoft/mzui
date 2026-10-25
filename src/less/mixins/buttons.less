@@ -1,10 +1,10 @@
 // Button sizes
 .button-size(@size; @font-size;) {
   min-width: @size;
-  height: @size;
+  min-height: @size;
   font-size: @font-size;
-  padding: 0 @space-sm;
-  line-height: (@size - 2*@border-width);
+  padding: ((@size - @font-size * @line-height-base - 2*@border-width) / 2) @space-sm;
+  line-height: @line-height-base;
 
   &.circle,
   &.circle:after {border-radius: (@size/2) !important}

@@ -2,42 +2,43 @@
   <div class="heading"><div class="title"><strong>综合示例</strong></div></div>
   <form class="box">
     <div class="control has-label-left has-icon-right">
-      <input name="username" type="text" class="input" placeholder="用户名">
-      <label for="username"><i class="icon-user"></i></label>
+      <input id="username" aria-describedby="username-help" autocomplete="username" name="username" type="text" class="input" placeholder="用户名">
+      <label for="username"><i class="icon-user" aria-hidden="true"></i><span class="sr-only">用户名</span></label>
       <i class="icon icon-check"></i>
-      <p class="help-text">此用户名可用。</p>
+      <p id="username-help" class="help-text">此用户名可用。</p>
     </div>
 
     <div class="control">
       <label for="email">电子邮件</label>
-      <input name="email" type="email" class="input" placeholder="example@email.com">
-      <p class="help-text text-important">暂不支持 Gmail 邮箱。</p>
+      <input id="email" aria-describedby="email-help" autocomplete="email" name="email" type="email" class="input" placeholder="example@email.com">
+      <p id="email-help" class="help-text text-important">暂不支持 Gmail 邮箱。</p>
     </div>
 
     <div class="control has-error">
       <label for="password">密码</label>
-      <input name="password" type="password" class="input" placeholder="">
-      <p class="help-text">密码太短，请使用不少于 6 个字符。</p>
+      <input id="password" aria-invalid="true" aria-describedby="password-help" autocomplete="new-password" name="password" type="password" class="input" placeholder="">
+      <p id="password-help" class="help-text">密码太短，请使用不少于 6 个字符。</p>
     </div>
 
     <div class="control">
       <div class="checkbox">
-        <input type="checkbox" name="buyMethod">
+        <input type="checkbox" id="buyMethod" name="buyMethod" aria-describedby="buy-method-help">
         <label for="buyMethod">使用匿名购买</label>
       </div>
-      <p class="help-text">使用匿名购买，你的详细信息将不会显示给卖家。</p>
+      <p id="buy-method-help" class="help-text">使用匿名购买，你的详细信息将不会显示给卖家。</p>
     </div>
 
     <div class="control flex">
-      <span for="provice" class="addon">省份</span>
-      <input name="provice" type="text" class="input" placeholder="(必填)">
-      <input name="provice" type="text" class="input" placeholder="城市(选填)">
+      <label for="province" class="addon">省份</label>
+      <input id="province" name="province" type="text" class="input" required autocomplete="address-level1" placeholder="(必填)">
+      <label for="city" class="sr-only">城市</label>
+      <input id="city" name="city" type="text" class="input" autocomplete="address-level2" placeholder="城市(选填)">
       <button type="button" class="btn primary"><i class="icon-location-arrow"></i>&nbsp; 自动定位</button>
     </div>
 
     <div class="control has-success">
       <label for="address">详细地址</label>
-      <input name="address" type="text" class="input" placeholder="(选填)">
+      <input id="address" autocomplete="street-address" name="address" type="text" class="input" placeholder="(选填)">
     </div>
 
     <div class="control has-success">
@@ -67,28 +68,28 @@
       </div>
     </div>
 
-    <div class="control">
-      <label>付款方式</label>
+    <fieldset class="control">
+      <legend>付款方式</legend>
       <div class="radio">
-        <input type="radio" name="payment">
-        <label for="payment">支付宝</label>
+        <input type="radio" id="payment-1" name="payment" value="alipay">
+        <label for="payment-1">支付宝</label>
       </div>
       <div class="radio">
-        <input type="radio" name="payment">
-        <label for="payment">网银</label>
+        <input type="radio" id="payment-2" name="payment" value="bank">
+        <label for="payment-2">网银</label>
       </div>
-    </div>
-    <div class="control">
-      <label>付款方式（行内 radio）</label>
+    </fieldset>
+    <fieldset class="control">
+      <legend>付款方式（行内 radio）</legend>
       <div class="radio inline-block">
-        <input type="radio" name="payment">
-        <label for="payment">支付宝</label>
+        <input type="radio" id="payment-3" name="inlinePayment" value="alipay">
+        <label for="payment-3">支付宝</label>
       </div>
       <div class="radio inline-block">
-        <input type="radio" name="payment">
-        <label for="payment">网银</label>
+        <input type="radio" id="payment-4" name="inlinePayment" value="bank">
+        <label for="payment-4">网银</label>
       </div>
-    </div>
+    </fieldset>
     <div class="control">
       <button type="button" class="btn primary">提交</button> &nbsp; 
       <button type="button" class="btn">取消</button>

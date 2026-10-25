@@ -10,10 +10,12 @@
 .select > select {
   display: block;
   border: @border-width solid @input-border-color;
+  border-color: var(--mzui-border, @input-border-color);
   line-height: @line-height-base;
   padding: (@padding-small-vertical - (@border-width*2)) @padding-small-horizontal;
   width: 100%;
   background-color: @color-back;
+  background-color: var(--mzui-surface, @color-back);
   -webkit-appearance: none;
   // border-radius: 0; // reset safari style
   min-height: (30*@rem);
@@ -35,6 +37,7 @@
   &[disabled], .disabled {
     opacity: 1!important;
     background-color: darken(@color-back, 10%);
+    background-color: var(--mzui-surface-muted, darken(@color-back, 10%));
   }
 }
 
@@ -73,7 +76,7 @@
 
 .help-text {
   font-size: @font-size-small;
-  color: @color-gray;
+  color: var(--mzui-text-muted, #666);
   padding: @padding-small-vertical 0;
 
   &:empty {display: none}
@@ -123,7 +126,7 @@
   > input + label:after {
     opacity: 0;
     transform: scale(0);
-    color: @color-gray;
+    color: var(--mzui-text-muted, #666);
   }
 
   > input:focus + label:before {
@@ -177,7 +180,7 @@
   + label:after {
     width: (8*@rem);
     height: (8*@rem);
-    background-color: @color-gray;
+    background-color: var(--mzui-text-muted, #666);
     border-radius: (4*@rem);
     border: none;
     left: (5*@rem);
@@ -288,21 +291,21 @@
   .input,
   .textarea,
   .select > select {border-color: @color-danger;}
-  .help-text       {color: @color-danger;}
+  .help-text       {color: var(--mzui-text-danger, @color-text-danger);}
 }
 
 .control.has-success {
   .input,
   .textarea,
   .select > select {border-color: @color-success;}
-  .help-text       {color: @color-success;}
+  .help-text       {color: var(--mzui-text-success, @color-text-success);}
 }
 
 .control.has-warning {
   .input,
   .textarea,
   .select > select {border-color: @color-warning;}
-  .help-text       {color: @color-warning;}
+  .help-text       {color: var(--mzui-text-warning, @color-text-warning);}
 }
 
 
@@ -404,6 +407,7 @@
     line-height: @line-height-base;
     padding: (@padding-small-vertical - @border-width) @padding-small-horizontal;
     border: @border-width solid @input-border-color;
+  border-color: var(--mzui-border, @input-border-color);
     background-color: @color-gray-light;
   }
 

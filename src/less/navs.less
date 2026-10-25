@@ -11,7 +11,8 @@
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 
-  > a {
+  > a,
+  > button {
     flex: 0 0 auto;
     display: flex;
     min-width: (40*@rem);
@@ -55,7 +56,8 @@
 .nav.circle {border-radius: (20*@rem)}
 
 .nav.outline {
-  > a {
+  > a,
+  > button {
     border-right: @border-width solid transparent;
     border-right-color: inherit;
 
@@ -64,6 +66,7 @@
     &.active {
       color: @color-fore;
       background-color: @color-back;
+  background-color: var(--mzui-surface, @color-back);
     }
   }
 }
@@ -71,10 +74,12 @@
 
 // Large navs
 
-.nav-lg {> a {height: (48*@rem);}}
+.nav-lg {> a,
+  > button {height: (48*@rem);}}
 
 .nav-sm {
-  > a {
+  > a,
+  > button {
     height: (30*@rem);
     min-width: (30*@rem);
     padding: 0 @padding-small-horizontal;
@@ -86,6 +91,7 @@
 
 .nav.affix {
   background-color: @color-back;
+  background-color: var(--mzui-surface, @color-back);
   &:extend(.nav-lg all);
 }
 
@@ -111,3 +117,5 @@
 }
 
 .in-scroll > .dock-top .nav-secondary {.shadow-0()}
+
+.nav > button {border: 0; background: transparent; color: inherit; font-family: inherit; cursor: pointer;}

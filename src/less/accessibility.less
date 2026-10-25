@@ -1,0 +1,150 @@
+// Accessible interaction defaults; geometry-changing options remain explicit.
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.btn:focus-visible,
+.input:focus-visible,
+.textarea:focus-visible,
+.select > select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--mzui-focus, @color-focus);
+  outline-offset: 2px;
+}
+.checkbox > input:focus-visible + label:before,
+.radio > input:focus-visible + label:before {
+  outline: 2px solid var(--mzui-focus, @color-focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute!important;
+  width: 1px!important;
+  height: 1px!important;
+  padding: 0!important;
+  margin: -1px!important;
+  overflow: hidden!important;
+  clip: rect(0, 0, 0, 0)!important;
+  white-space: nowrap!important;
+  border: 0!important;
+}
+
+fieldset.control {border: 0; padding: 0; min-inline-size: 0;}
+fieldset.control > legend {font-size: @font-size-small; padding: @padding-small-vertical 0;}
+.heading > .title,
+.list-item > .title,
+.list-item > .content,
+.list > .item > .title,
+.list > .item > .content,
+.cell,
+[class^="cell-"],
+[class*=" cell-"],
+.control.flex > .input {min-inline-size: 0;}
+.modal > .content {min-block-size: 0;}
+
+[data-mzui-density="comfortable"] {
+  --mzui-control-size: 2.2rem;
+
+  .btn,
+  .input,
+  .textarea,
+  .select > select,
+  .nav > a,
+  .nav > button {
+    min-height: var(--mzui-control-size);
+    font-size: .8rem;
+  }
+  .btn,
+  .nav > a,
+  .nav > button {
+    min-width: var(--mzui-control-size);
+    height: auto;
+    line-height: 1.5;
+    padding-block: .45rem;
+  }
+  .nav.affix > a,
+  .nav.affix > button {min-height: var(--mzui-bar-size);}
+  .radio > input + label,
+  .checkbox > input + label {
+    min-height: var(--mzui-control-size);
+    padding-block: .55rem;
+  }
+  .radio > input + label:before,
+  .checkbox > input + label:before,
+  .checkbox > input + label:after {top: .6rem;}
+  .radio > input + label:after {top: .85rem;}
+  .control.has-label-left > label {padding-block: .55rem;}
+  .control.has-icon-right > .icon {top: .55rem;}
+  .select:not(.multiple):after {top: .9rem;}
+}
+
+// Put safe-area on the page shell; viewport-fit=cover is an application choice.
+.safe-area {
+  --mzui-safe-top: env(safe-area-inset-top, 0px);
+  --mzui-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mzui-safe-left: env(safe-area-inset-left, 0px);
+  --mzui-safe-right: env(safe-area-inset-right, 0px);
+  padding-top: var(--mzui-safe-top);
+  padding-bottom: var(--mzui-safe-bottom);
+  padding-left: var(--mzui-safe-left);
+  padding-right: var(--mzui-safe-right);
+
+  &.with-nav-top,
+  &.with-heading-top {padding-top: calc(var(--mzui-bar-size, 2.4rem) + var(--mzui-safe-top));}
+  &.with-nav-bottom,
+  &.with-heading-bottom {padding-bottom: calc(var(--mzui-bar-size, 2.4rem) + var(--mzui-safe-bottom));}
+  &.with-heading-top.with-nav-top {
+    padding-top: calc(var(--mzui-bar-size, 2.4rem) * 2 + var(--mzui-safe-top));
+    > .nav.affix.dock-top {top: calc(var(--mzui-bar-size, 2.4rem) + var(--mzui-safe-top)); padding-top: 0;}
+  }
+  > .affix.dock-top {padding-top: var(--mzui-safe-top);}
+  > .affix.dock-bottom {padding-bottom: var(--mzui-safe-bottom);}
+  > .affix.dock-top,
+  > .affix.dock-bottom {
+    padding-left: var(--mzui-safe-left);
+    padding-right: var(--mzui-safe-right);
+  }
+  .display-layer {
+    padding: var(--mzui-safe-top) var(--mzui-safe-right) var(--mzui-safe-bottom) var(--mzui-safe-left);
+  }
+}
+
+@supports (height: 100dvh) {
+  .page.safe-area {bottom: auto; height: 100dvh;}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade, .scale, .collapsing, .display,
+  [class^="scale-from-"], [class*=" scale-from-"],
+  [class^="enter-from-"], [class*=" enter-from-"] {transition: none!important;}
+  a:after, .state:after, .btn:after,
+  .nav > .item:after, .list > .item:after,
+  .radio > input + label:after, .checkbox > input + label:after {
+    transition: none!important;
+    transform: none!important;
+  }
+  .spin, .spin-fast, .loading:before, .as-load-indicator:before {animation: none!important;}
+  .dock, .affix, .listen-scroll {transition: none!important;}
+  html {scroll-behavior: auto;}
+}
+
+@media (forced-colors: active) {
+  html {scrollbar-color: auto;}
+  a:focus, button:focus, input:focus, select:focus, textarea:focus, [tabindex]:focus {
+    outline: 2px solid Highlight!important;
+    outline-offset: 2px;
+  }
+  .btn, .input, .textarea, .select > select {border: 1px solid ButtonText;}
+  .radio > input, .checkbox > input {
+    position: static;
+    display: inline-block;
+    width: auto;
+    height: auto;
+    opacity: 1!important;
+    appearance: auto;
+  }
+  .radio > input + label, .checkbox > input + label {display: inline-block; padding-left: @space-xs;}
+  .radio > input + label:before, .radio > input + label:after,
+  .checkbox > input + label:before, .checkbox > input + label:after {display: none;}
+}
