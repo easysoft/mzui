@@ -26,13 +26,14 @@
                 that.scrollTimer = null;
                 that.scrollFrame = window.requestAnimationFrame(function() {
                     that.scrollFrame = null;
-                    that.refresh();
+                    that.refresh(true);
                 });
             }, delay);
         };
         $element[0].addEventListener('scroll', that.schedule, {passive: true});
         window.addEventListener('resize', that.schedule);
-        var content = $element[0] === window ? document.body : $element[0];
+        var content = that.content = $element[0] === window ? document.body : $element[0];
+        content.addEventListener('load', that.schedule, true);
         if(window.ResizeObserver) {
             that.resizeObserver = new window.ResizeObserver(that.schedule);
             that.resizeObserver.observe(content);
@@ -45,7 +46,7 @@
         that.refresh();
     };
 
-    ScrollListener.prototype.onScroll = function() {
+    ScrollListener.prototype.onScroll = function(skipUnchanged) {
         var that = this;
         if(that.destroyed) return;
         var options = that.options;
@@ -53,7 +54,8 @@
         var root = isWindow ? (document.scrollingElement || document.documentElement) : that.$[0];
         var scrollTop = Math.max(0, isWindow ? window.pageYOffset : root.scrollTop);
         var viewportHeight = isWindow ? window.innerHeight : root.clientHeight;
-        var canScroll = root.scrollHeight > viewportHeight + 1;
+        var scrollHeight = root.scrollHeight;
+        var canScroll = scrollHeight > viewportHeight + 1;
         var delta = scrollTop - that.lastScrollTop;
         var direction = that.scrollDirection || 'down';
         if(Math.abs(delta) >= options.minDelta || scrollTop === 0) {
@@ -63,11 +65,16 @@
         that.$container.toggleClass(options.inScrollClass, scrollTop > 0)
             .toggleClass(options.directionClass + '-down', direction === 'down')
             .toggleClass(options.directionClass + '-up', direction === 'up')
-            .toggleClass(options.directionClass + '-over', scrollTop + viewportHeight >= root.scrollHeight - 1);
+            .toggleClass(options.directionClass + '-over', scrollTop + viewportHeight >= scrollHeight - 1);
         if(options.canScrollClass) that.$container.toggleClass(options.canScrollClass, canScroll);
         that.isInScroll = scrollTop > 0;
         that.scrollDirection = direction;
         that.lastCallTime = Date.now();
+        var previous = that.scrollState;
+        that.scrollState = {scrollTop: scrollTop, viewportHeight: viewportHeight, scrollHeight: scrollHeight, direction: direction};
+        // Automatic observation must not loop when a listener writes text inside the root.
+        // Direct onScroll()/refresh() calls retain their explicit notification behavior.
+        if(skipUnchanged === true && previous && previous.scrollTop === scrollTop && previous.viewportHeight === viewportHeight && previous.scrollHeight === scrollHeight && previous.direction === direction) return;
         that.$container.callEvent(that, 'listenScroll', [that.isInScroll, direction, scrollTop]);
     };
 
@@ -80,6 +87,7 @@
         window.cancelAnimationFrame(this.scrollFrame);
         this.$[0].removeEventListener('scroll', this.schedule);
         window.removeEventListener('resize', this.schedule);
+        this.content.removeEventListener('load', this.schedule, true);
         if(this.resizeObserver) this.resizeObserver.disconnect();
         if(this.mutationObserver) this.mutationObserver.disconnect();
         this.$.removeData(NAME);
