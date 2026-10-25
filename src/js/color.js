@@ -287,7 +287,7 @@
     }
 
     function isColor(hex) {
-        return typeof(hex) === STR_STRING && (hex.toLowerCase() === 'transparent' || hexReg.test($.trim(hex.toLowerCase())));
+        return typeof(hex) === STR_STRING && (hex.toLowerCase() === 'transparent' || hexReg.test(hex.toLowerCase().trim()));
     }
 
     function hslToRgb(hsl) {

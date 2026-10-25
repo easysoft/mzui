@@ -17,8 +17,8 @@ window.CoreLib = window['jQuery'] || window['Zepto'];
             $(relativeElement).trigger(event, params);
             result = event.result;
         }
-        if($.isFunction(func)) {
-            result = func.apply(proxy, $.isArray(params) ? params : [params]);
+        if(typeof func === 'function') {
+            result = func.apply(proxy, Array.isArray(params) ? params : [params]);
         }
         return result;
     }
@@ -36,11 +36,12 @@ window.CoreLib = window['jQuery'] || window['Zepto'];
                 var $this = $(this);
                 var data = $this.data(NAME);
 
+                if(!data && option === 'destroy') return;
                 var options = typeof option == 'object' && option;
-                if(defaultOptions) options = $.extend(options, defaultOptions);
+                if(defaultOptions) options = $.extend({}, defaultOptions, options);
 
                 if(!data) $this.data(NAME, (data = new _Constructor($this, options)));
-                if(typeof option == 'string') data[option].apply(data, $.isArray(params) ? params : [params]);
+                if(typeof option == 'string') data[option].apply(data, Array.isArray(params) ? params : [params]);
             });
         };
 
@@ -101,7 +102,7 @@ window.CoreLib = window['jQuery'] || window['Zepto'];
     };
 
     $.calValue = function(anything, proxy, params) {
-        return $.isFunction(anything) ? anything.apply(proxy, $.isArray(params) ? params : [params]) : anything;
+        return typeof anything === 'function' ? anything.apply(proxy, Array.isArray(params) ? params : [params]) : anything;
     };
 
     $.is$ = function(obj) {
@@ -116,7 +117,8 @@ window.CoreLib = window['jQuery'] || window['Zepto'];
         return typeof x == 'number';
     };
 
-    $.TapName = 'ontouchstart' in document.documentElement ? ($.fn.tap ? 'tap' : 'touchstart') : 'click';
+    // Native click preserves keyboard activation and does not fire at the start of a scroll.
+    $.TapName = 'click';
 
     if(!$.uuid) $.uuid = 0;
 }(CoreLib));
