@@ -25,3 +25,9 @@
 - 复现：`$('<span>').skin({skin: 'accent:#345264'})`，然后检查 `$.Skin.all.accent`。
 - 预期保存并使用 `#345264`，实际保存 `NaN`，元素显示为灰色。
 - 定位：`src/js/skin.js` 的 `paint` 使用 `skinNum !== NaN` 判断解析是否成功，该条件始终成立。需要命名固定颜色时可先调用 `$.Skin.set('accent', '#345264')`。
+
+### Color 的校验和解析接受不同的输入
+
+- `$.Color.isColor('#___')` 返回 `true`，`new $.Color('#___').hexStr()` 得到无效的 `#NaNNaNNaN`。预期校验拒绝非法十六进制字符。
+- `$.Color.isColor(' #abc ')` 同样返回 `true`，构造时却抛出 `Wrong hex string!`。预期通过校验的颜色可以构造。
+- 定位：`src/js/color.js` 的 `hexReg` 使用包含下划线的字符范围 `A-f`。`isColor` 和 `hexToRgb` 对首尾空格的处理也不同。
