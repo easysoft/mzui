@@ -7,6 +7,7 @@
     <h5>安装与构建</h5>
     <pre class="prettyprint"><code>npm ci
 npm run build</code></pre>
+    <p>在项目根目录运行 <code>npm run serve:test</code>，打开终端显示的本地地址并在末尾加上 <code>/index.html</code>，即可浏览使用本次构建资源的文档和示例。</p>
     <p>源码构建需要 Node.js 22.22.2+ 或 24.15.0+，推荐使用 <code>.nvmrc</code> 指定的 Node 24。构建、定制和验证命令见 <a href="scripts/README.md">构建说明</a>。现有项目迁移见 <a href="doc/MIGRATION.md">迁移指南</a>。</p>
     <h5>只使用 CSS</h5>
     <p>布局、按钮、表单外观等样式无需 JavaScript。采用 HTML5 文档类型和允许用户缩放的 viewport：</p>
@@ -25,6 +26,20 @@ npm run build</code></pre>
   &lt;/main&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
+    <h5>按需加载原生组件</h5>
+    <p>把以下片段放进上面的 <code>&lt;body&gt;</code>，通过本地 HTTP 服务打开页面。点击按钮会显示一条可以关闭的消息。这个例子只加载 Toast 模块。</p>
+    <pre class="prettyprint"><code>&lt;button id="remind" class="btn" type="button"&gt;预览提醒&lt;/button&gt;
+&lt;div id="notifications"&gt;&lt;/div&gt;
+&lt;script type="module"&gt;
+  import {Toast} from './dist/esm/toast.mjs';
+  const toast = new Toast(document.querySelector('#notifications'), {
+    closeLabel: '关闭提醒'
+  });
+  document.querySelector('#remind').addEventListener('click', () =&gt; {
+    toast.show('别忘了保存草稿。', {type: 'info'});
+  });
+&lt;/script&gt;</code></pre>
+    <p>在使用构建工具的项目中，可改从 <code>mzui/toast</code> 导入。其余组件见 <a href="doc/NATIVE.md">原生 API</a>。</p>
     <h5>使用经典 JavaScript 插件</h5>
     <p>已验证 jQuery 3.7.1 和 4.0.0。使用包含 Ajax 的完整 jQuery 构建，并按以下顺序在页面底部加载；初始化代码放在它们之后：</p>
     <pre class="prettyprint"><code>&lt;script src=&quot;dist/lib/jquery/jquery.min.js&quot;&gt;&lt;/script&gt;
