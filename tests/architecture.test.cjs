@@ -1,6 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const less = require('less');
 const {build} = require('esbuild');
 
 const root = path.resolve(__dirname, '..');
@@ -51,4 +54,44 @@ test('native entries are acyclic and use only native library modules', async () 
 
 test('development and release scripts have an acyclic module graph', async () => {
     assertAcyclic(await importsFor('scripts'));
+});
+
+async function lessImportsFor(directory) {
+    // The repository reserves *custom.* for local build overrides.
+    const files = await Array.fromAsync(fs.glob('**/*.less', {cwd: directory, exclude: ['**/*custom.*']}));
+    const inputs = Object.fromEntries(files.map(name => [name, {imports: []}]));
+    const manager = new less.FileManager();
+    for (const name of files) {
+        const filename = path.join(directory, name);
+        // Parsing each file without expansion keeps even (multiple) cycles finite.
+        const ast = await less.parse(await fs.readFile(filename, 'utf8'), {filename, processImports: false});
+        new less.visitors.Visitor({visitImport(node) {
+            const target = node.getPath();
+            if (typeof target !== 'string' || node.css || node.options.isPlugin) return;
+            const relative = path.relative(directory, path.resolve(path.dirname(filename), target));
+            const to = manager.tryAppendLessExtension(relative);
+            if (inputs[to]) inputs[name].imports.push({path: to});
+        }}).visit(ast);
+    }
+    return inputs;
+}
+
+test('library Less imports are acyclic', async () => {
+    assertAcyclic(await lessImportsFor(path.join(root, 'src/less')));
+});
+
+test('Less cycles through reference and multiple imports are rejected', async t => {
+    const fixture = await fs.mkdtemp(path.join(os.tmpdir(), 'mzui-less-cycle-'));
+    t.after(() => fs.rm(fixture, {recursive: true, force: true}));
+    await fs.writeFile(path.join(fixture, 'a.less'), '@import "b"; .a { color: red; }');
+    await fs.writeFile(path.join(fixture, 'b.less'), '@import (reference) "a.less";');
+    await fs.writeFile(path.join(fixture, 'variables.custom.less'), '@import "application-theme";');
+    const {css} = await less.render('@import "a.less";', {paths: [fixture]});
+    assert.match(css, /color: red/);
+    const cycle = /Circular import: (a\.less -> b\.less -> a\.less|b\.less -> a\.less -> b\.less)/;
+    const reference = await lessImportsFor(fixture);
+    assert.throws(() => assertAcyclic(reference), cycle);
+    await fs.writeFile(path.join(fixture, 'b.less'), '@import (multiple) "a.less";');
+    const multiple = await lessImportsFor(fixture);
+    assert.throws(() => assertAcyclic(multiple), cycle);
 });
