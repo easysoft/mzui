@@ -27,8 +27,8 @@ test('bundle planning resolves shared prerequisites once and reports invalid bra
 });
 
 test('standard variants share component order while custom build overrides remain independent', async () => {
-  const {loadConfig, planBundles, resolveSources} = await import('../scripts/build-manifest.mjs');
-  const config = await loadConfig();
+  const {planBundles, resolveSources} = await import('../scripts/build-manifest.mjs');
+  const config = JSON.parse(await fs.readFile(path.join(__dirname, '../mzui.json'), 'utf8'));
   const standard = resolveSources(config, config.builds.standard.includes);
   const withJquery = resolveSources(config, config.builds['dist-jquery'].includes);
   const vendors = resolveSources(config, ['jquery', 'jquery.touch']);
