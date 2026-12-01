@@ -23,12 +23,10 @@ export async function buildModuleStyles(outdir, coreSources) {
     const styles = path.join(outdir, 'css');
     const animations = 'src/less/animations.less';
     const icons = 'src/less/icons/icons.variables.less';
-    const checkbox = ".checkbox>input+label:after{content:'✓';font-family:system-ui,sans-serif;font-weight:700;}";
     const core = [
         lessImports(['src/less/animations.base.less']),
         lessImports([animations, icons], true),
-        lessImports(coreSources),
-        checkbox
+        lessImports([...coreSources, 'src/less/forms.core.less'])
     ];
     await writeCss(path.join(styles, 'mzui.core'), core.join('\n'));
     const base = lessImports(['src/less/colorset.less', 'src/less/variables.less', 'src/less/mixins.less'], true);

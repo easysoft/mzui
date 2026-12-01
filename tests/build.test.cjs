@@ -126,3 +126,16 @@ test('default builds refresh root doc assets while explicit CLI and API output s
   assert.equal(await fs.readFile(path.join(fixture,'index.html'),'utf8'),'user index');
   assert.equal(await fs.readFile(path.join(fixture,'dist/user-file.txt'),'utf8'),'user dist asset');
 });
+
+test('core checkbox uses a system glyph even when a custom standard build omits forms', async t => {
+  const {buildModuleStyles} = await import('../scripts/build-css.mjs');
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'mzui-core-style-test-'));
+  t.after(() => fs.rm(directory, {recursive: true, force: true}));
+  await buildModuleStyles(directory, ['src/less/colorset.less', 'src/less/variables.less', 'src/less/mixins.less']);
+  const css = require('postcss').parse(await fs.readFile(path.join(directory, 'css/mzui.core.css'), 'utf8'));
+  const checkmark = {};
+  css.walkRules('.checkbox > input + label:after', rule => {
+    rule.walkDecls(declaration => { checkmark[declaration.prop] = declaration.value; });
+  });
+  assert.deepEqual(checkmark, {content: "'✓'", 'font-family': 'system-ui, sans-serif', 'font-weight': '700'});
+});
