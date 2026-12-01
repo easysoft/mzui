@@ -11,17 +11,21 @@ import {Modal, Toast, AjaxForm, ScrollObserver} from 'mzui';
 
 ## Modal
 
-```js
-const modal = new Modal(document.querySelector('dialog'), {
-  initialFocus: '#name', // 可选：弹窗内的选择器或 HTMLElement
-  label: '编辑资料'     // 可选：仅在没有 aria-label/aria-labelledby 时补充名称
-});
-modal.show();
-modal.hide('saved');
-modal.destroy();
+```html
+<button class="btn" id="open-details" type="button">查看配送详情</button>
+<dialog id="delivery" aria-labelledby="delivery-title">
+  <h2 id="delivery-title">配送详情</h2>
+  <p>预计两个工作日内送达。</p>
+  <button class="btn" type="button" data-mzui-dismiss>关闭</button>
+</dialog>
 ```
 
-必须使用 `<dialog>`。浏览器管理 top layer、背景交互隔离和 Tab 焦点范围；组件使用已有 `.modal` 外观。建议在 HTML 中添加可见标题和 `aria-labelledby`，并用 `<button type="button" data-mzui-dismiss>` 关闭。初始焦点缺省时尊重浏览器的 autofocus 行为。
+```js
+const modal = new Modal(document.querySelector('#delivery'));
+document.querySelector('#open-details').addEventListener('click', () => modal.show());
+```
+
+点击按钮打开弹窗，通过关闭按钮或 Esc 返回页面。构造函数要求传入 `<dialog>`，浏览器管理顶层显示、背景交互和 Tab 焦点范围。可用 `initialFocus` 指定弹窗内的选择器或元素作为初始焦点。没有可见标题时，可通过 `label` 提供名称。
 
 | 事件 | 是否可取消 | detail |
 | --- | --- | --- |
@@ -30,7 +34,7 @@ modal.destroy();
 | `mzui:hide` | 是 | `{returnValue}` |
 | `mzui:hidden` | 否 | `{returnValue}` |
 
-`show()`、`hide()` 返回是否完成本次操作，已处于对应状态或事件被取消时返回 false。Esc 经过 `mzui:hide`，可用 `event.preventDefault()` 阻止关闭。应用直接调用原生 `dialog.close()` 或使用 `method="dialog"` 时，也会收到 `mzui:hidden`，但原生关闭没有可取消的前置 hide 事件。
+`show()`、`hide()` 返回是否完成本次操作，已处于对应状态或事件被取消时返回 false。代码关闭弹窗时可调用 `modal.hide('saved')`，在 `mzui:hidden` 的 `detail.returnValue` 读取结果。Esc 经过 `mzui:hide`，可用 `event.preventDefault()` 阻止关闭。应用直接调用原生 `dialog.close()` 或使用 `method="dialog"` 时，也会收到 `mzui:hidden`，但原生关闭没有可取消的前置 hide 事件。
 
 关闭时在适当条件下恢复触发器焦点；如果应用已把焦点移到其他操作，不再抢回。调用销毁后的 `show()` 会抛错。旧浏览器若没有 `showModal()`，由应用选择经过验证的 dialog polyfill，库不隐式加载补丁。
 
