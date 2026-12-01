@@ -1,8 +1,7 @@
 <section class="section">
   <div class="heading"><div class="title"><strong>主要颜色</strong></div></div>
   <article class="box article">
-    <p>包含3～5种颜色，决定界面整体风格。主要颜色会用在菜单、导航、链接、高亮选项等。</p>
-    <p>在默认配色方案中，包含以下主要颜色：</p>
+    <p>这些色块展示默认 Less 配色。色块上的 <code>color-primary</code> 对应 Less 变量 <code>@color-primary</code>。在 HTML 中，使用 <code>.primary</code> 设置背景色，使用 <code>.text-primary</code> 设置文本色。</p>
     <div class="colorset">
       <div class="color-primary" data-color="primary"></div>
       <div class="color-secondary" data-color="secondary"></div>
@@ -39,7 +38,10 @@
 <section class="section">
   <div class="heading"><div class="title"><strong>额外颜色</strong></div></div>
   <article class="box article">
-    <p>额外的颜色为特殊控件提供的更多的色彩选择。例如各种级别的消息框，特殊作用的按钮，特殊文本等。</p>
+    <p>使用语义颜色区分业务状态。例如，已付款的订单使用 <code>.success</code>，待付款的订单使用 <code>.warning</code>。保留标签文字，读者也可以直接读出状态。</p>
+    <p><span class="label success">已付款</span> <span class="label warning">待付款</span></p>
+    <pre class="prettyprint"><code>&lt;span class="label success"&gt;已付款&lt;/span&gt;
+&lt;span class="label warning"&gt;待付款&lt;/span&gt;</code></pre>
     <div class="colorset">
       <div class="color-red" data-color="red"></div>
       <div class="color-yellow" data-color="yellow"></div>
