@@ -12,7 +12,7 @@
     </ul>
     <p>参数：</p>
     <ul>
-      <li><code>hexStr</code>，16 进制颜色值字符串，需要包括 <code>'#'</code> 前缀；</li>
+      <li><code>hexStr</code>，带 <code>#</code> 前缀的三位或六位十六进制颜色，如 <code>'#369'</code>。也可以传入 <code>'transparent'</code> 创建全透明颜色。</li>
       <li><code>r</code>，RGB 颜色模型的 R 分量，取值范围 <code>0 ~ 255</code>；</li>
       <li><code>g</code>，RGB 颜色模型的 G 分量，取值范围 <code>0 ~ 255</code>；</li>
       <li><code>b</code>，RGB 颜色模型的 B 分量，取值范围 <code>0 ~ 255</code>；</li>
@@ -21,7 +21,10 @@
       <li><code>hslaColor</code>，一个对象来使用 HSL 颜色模型设定颜色，例如 <code>{h: 350, s: 0.5, l: 0.9, a: 1}</code>，其中 <code>h</code> 取值范围为 <code>0 ~ 359</code>，<code>s</code> 和 <code>l</code> 取值范围为 <code>0 ~ 1</code>，其中 <code>a</code> 代表透明度，可以省略，默认为 <code>1</code>；</li>
     </ul>
   </div>
-  <pre class="prettyprint"><code>var myColor = new $.Color('#095823');</code></pre>
+  <pre class="prettyprint"><code>var brand = new $.Color('#369');
+var overlay = brand.clone().fade(25);
+overlay.toCssStr(); // 'rgba(51,102,153,0.25)'
+brand.toCssStr();   // '#336699'</code></pre>
   <div class="box article">
     <h5>判断字符串是否是有效的颜色表达式</h5>
     <ul>
@@ -39,7 +42,7 @@
     <h5 class="code">rgb()</h5>
     <p>返回一个存储 RGB 颜色模型的对象，例如 <code>{r: 255, g: 0, b: 255, a: 1}</code>。</p>
     <h5 class="code">rgb(rgbaColor)</h5>
-    <p>使用一个对象来使用 RGB 颜色模型重新设定颜色，例如 <code>{r: 255, g: 0, b: 255, a: 1}</code>，其中 <code>a</code> 代表透明度，可以省略，默认为 <code>1</code>.</p>
+    <p>更新对象中指定的分量并返回当前实例。例如 <code>brand.rgb({a: 0.5})</code> 只更改透明度。</p>
     <h5 class="code">hue()</h5>
     <p>返回 HSL 颜色模型中的 H 分量。</p>
     <h5 class="code">hue(hue)</h5>
@@ -53,16 +56,16 @@
     <h5 class="code">clone()</h5>
     <p>克隆一个当前实例的副本。</p>
     <h5 class="code">fade(percent)</h5>
-    <p>设定档期透明度为指定的百分比。</p>
+    <p>将当前实例的不透明度设为指定的百分比，<code>0</code> 为全透明，<code>100</code> 为完全不透明。</p>
     <p><code>percent</code> 参数为整数，表示百分比，取值范围 <code>0 ~ 100</code>。</p>
     <h5 class="code">toHsl()</h5>
     <p>返回一个存储 HSL 颜色模型的对象，例如 <code>{h: 350, s: 0.5, l: 0.9, a: 1}</code>。</p>
     <h5 class="code">luma()</h5>
     <p>返回颜色的亮度。</p>
-    <h5 class="code">saturate()</h5>
-    <p>返回颜色的饱和度。</p>
+    <h5 class="code">saturate(amount)</h5>
+    <p>将饱和度提高 <code>amount</code> 个百分点，返回当前实例。读取饱和度使用 <code>toHsl().s</code>，范围为 <code>0 ~ 1</code>。</p>
     <h5 class="code">contrast(dark, light, threshold)</h5>
-    <p>返回颜色的对比色，将当前颜色的亮度与指定的阈值进行比较，如果判断为亮色则返回指定的暗色，如果判断为暗色则返回指定的亮色。</p>
+    <p>返回对比色实例。不透明度低于 0.5 时选用暗色。其他情况下，亮度低于阈值时选用亮色，达到阈值时选用暗色。</p>
     <p>参数：</p>
     <ul>
       <li><code>dark</code>指定当需要返回一个暗色时使用的颜色，默认为 <code>#000</code>；</li>
