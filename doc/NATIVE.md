@@ -61,25 +61,40 @@ document.querySelector('#preview-notice').addEventListener('click', () => {
 
 ## AjaxForm
 
+在仓库的本地测试服务中，下面的表单以 GET 请求读取固定的 JSON 回执。接入业务时将 `action` 和 `method` 换成自己的接口与请求方法。
+
+```html
+<form id="gift-form" action="/doc/part/ajax-form-example.json" method="get">
+  <label for="gift">礼物</label>
+  <select id="gift" name="gift">
+    <option value="book">书</option>
+    <option value="notebook">笔记本</option>
+  </select>
+  <button class="btn primary" type="submit">查看回执</button>
+</form>
+<p id="gift-result" role="status"></p>
+```
+
 ```js
-const form = document.querySelector('form');
-const ajax = new AjaxForm(form, {timeout: 30000});
-form.addEventListener('mzui:submit', event => {
-  event.detail.formData.append('intent', 'save');
+const form = document.querySelector('#gift-form');
+const result = document.querySelector('#gift-result');
+const ajax = new AjaxForm(form);
+form.addEventListener('mzui:submit', () => {
+  result.textContent = '正在读取回执…';
 });
-form.addEventListener('mzui:success', event => {
-  // 网络/解析成功不代表业务成功；按自己的响应协议处理 detail.data。
-  console.log(event.detail.data);
+form.addEventListener('mzui:success', ({detail}) => {
+  result.textContent = detail.data?.result === 'success'
+    ? detail.data.message
+    : '礼物选择未确认。';
 });
-form.addEventListener('mzui:error', event => {
-  // 使用 textContent 等安全方式呈现并本地化错误。
-  console.error(event.detail.error);
+form.addEventListener('mzui:error', () => {
+  result.textContent = '读取回执失败，请重试。';
 });
 ```
 
-原生 submit 事件自动触发请求，也可调用 `await ajax.submit(submitter)`。并发提交共享同一个 Promise；原生约束验证失败或 submit 事件被取消时返回 null。请求成功返回 `{data, response}`，网络、HTTP、JSON 解析、超时或主动取消时拒绝 Promise；从代码调用时要捕获拒绝。
+原生 submit 事件自动触发请求，也可调用 `await ajax.submit(submitter)`。并发提交共享同一个 Promise。原生约束验证失败或 `mzui:submit` 事件被取消时，Promise 以 null 完成。请求成功返回 `{data, response}`，网络、HTTP、JSON 解析、超时或主动取消时拒绝 Promise。从代码调用时要捕获拒绝。
 
-选项包括 `url`、`method`、`timeout`、`fetch`、`responseType`（json 或 text）。缺省使用表单和提交按钮的 action/method；GET/HEAD 发送查询参数，其余支持的方法发送 FormData。重复字段、文件与提交按钮名称和值会保留。请求默认使用 same-origin credentials，不改变 CSRF 责任；需要令牌时在表单或 `mzui:submit` 中提供。
+选项包括 `url`、`method`、`timeout`、`fetch`、`responseType`（json 或 text）。缺省使用表单和提交按钮的 action/method。GET/HEAD 使用查询参数，文件字段仅发送文件名。其他支持的方法使用 FormData 发送文件内容。重复字段和提交按钮名称与值会保留。请求默认使用 same-origin credentials；需要 CSRF 令牌时在表单或 `mzui:submit` 中提供。
 
 | 事件 | detail | 说明 |
 | --- | --- | --- |
