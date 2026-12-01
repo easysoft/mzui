@@ -1,6 +1,6 @@
 <div class="section">
   <div class="heading">
-    <div class="title"><strong>基本用法</strong></div>
+    <div class="title"><strong id="heading-basic">基本用法</strong></div>
   </div>
   <div class="box">
     <p class="space-sm">简单的标题栏仅仅包含一个标题：</p>
@@ -10,20 +10,20 @@
       </div>
     </div>
     <pre>
-<code>&lt;div class=&quot;heading&quot;&gt;
-  &lt;div class=&quot;title&quot;&gt;&#x8fd9;&#x662f;&#x4e00;&#x4e2a;&#x7b80;&#x5355;&#x7684;&#x6807;&#x9898;&#x680f;&lt;/div&gt;
+<code>&lt;div class="heading"&gt;
+  &lt;div class="title"&gt;我是标题&lt;/div&gt;
 &lt;/div&gt;</code></pre>
 
     <hr class="space">
     <p class="space-sm">使用链接作为标题</p>
     <div class="box outline">
       <div class="heading">
-        <a class="title" href="#">我是可以点击的标题</a>
+        <a class="title" href="index.html">MZUI 文档首页</a>
       </div>
     </div>
     <pre>
-<code>&lt;div class=&quot;heading&quot;&gt;
-  &lt;a class=&quot;title&quot; href=&quot;your/site&quot;&gt;&#x6211;&#x662f;&#x6807;&#x9898;&lt;/a&gt;
+<code>&lt;div class="heading"&gt;
+  &lt;a class="title" href="index.html"&gt;MZUI 文档首页&lt;/a&gt;
 &lt;/div&gt;</code></pre>
 
     <hr class="space">
@@ -31,20 +31,20 @@
     <div class="box outline">
       <div class="heading">
         <nav class="nav">
-          <a><i class="icon-home"></i></a>
-          <a>项目</a>
-          <a>需求</a>
-          <a>任务</a>
+          <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+          <a href="#heading-basic">基础</a>
+          <a href="#heading-fixed">固定</a>
+          <a href="#heading-styles">外观</a>
         </nav>
       </div>
     </div>
     <pre>
-<code>&lt;div class=&quot;heading&quot;&gt;
-  &lt;nav class=&quot;nav&quot;&gt;
-    &lt;a&gt;&#x9996;&#x9875;&lt;/a&gt;
-    &lt;a&gt;&#x9879;&#x76ee;&lt;/a&gt;
-    &lt;a&gt;&#x9700;&#x6c42;&lt;/a&gt;
-    &lt;a&gt;&#x4efb;&#x52a1;&lt;/a&gt;
+<code>&lt;div class="heading"&gt;
+  &lt;nav class="nav"&gt;
+    &lt;a href="index.html" aria-label="文档首页"&gt;&lt;i class="icon-home" aria-hidden="true"&gt;&lt;/i&gt;&lt;/a&gt;
+    &lt;a href="#heading-basic"&gt;基础&lt;/a&gt;
+    &lt;a href="#heading-fixed"&gt;固定&lt;/a&gt;
+    &lt;a href="#heading-styles"&gt;外观&lt;/a&gt;
   &lt;/nav&gt;
 &lt;/div&gt;</code></pre>
 
@@ -54,17 +54,17 @@
       <div class="heading">
         <div class="title"><strong>我是标题</strong></div>
         <nav class="nav">
-          <a><i class="icon-search"></i></a>
-          <a><i class="icon-bars"></i></a>
+          <a href="#heading-styles" aria-label="外观选项"><i class="icon-adjust" aria-hidden="true"></i></a>
+          <a href="#heading-fixed" aria-label="固定标题栏"><i class="icon-pushpin" aria-hidden="true"></i></a>
         </nav>
       </div>
     </div>
     <pre>
-<code>&lt;div class=&quot;heading&quot;&gt;
-  &lt;div class=&quot;title&quot;&gt;&lt;strong&gt;&#x6211;&#x662f;&#x6807;&#x9898;&lt;/strong&gt;&lt;/div&gt;
-  &lt;nav class=&quot;nav&quot;&gt;
-    &lt;a&gt;&lt;i class=&quot;icon-search&quot;&gt;&lt;/i&gt;&lt;/a&gt;
-    &lt;a&gt;&lt;i class=&quot;icon-bars&quot;&gt;&lt;/i&gt;&lt;/a&gt;
+<code>&lt;div class="heading"&gt;
+  &lt;div class="title"&gt;&lt;strong&gt;我是标题&lt;/strong&gt;&lt;/div&gt;
+  &lt;nav class="nav"&gt;
+    &lt;a href="#heading-styles" aria-label="外观选项"&gt;&lt;i class="icon-adjust" aria-hidden="true"&gt;&lt;/i&gt;&lt;/a&gt;
+    &lt;a href="#heading-fixed" aria-label="固定标题栏"&gt;&lt;i class="icon-pushpin" aria-hidden="true"&gt;&lt;/i&gt;&lt;/a&gt;
   &lt;/nav&gt;
 &lt;/div&gt;</code></pre>
 
@@ -75,18 +75,18 @@
         <div class="avatar circle primary"><i class="icon-home"></i></div>
         <div class="title"><strong>MZUI</strong></div>
         <nav class="nav">
-          <a><i class="icon-search"></i></a>
-          <a><i class="icon-bars"></i></a>
+          <a href="#heading-styles" aria-label="外观选项"><i class="icon-adjust" aria-hidden="true"></i></a>
+          <a href="#heading-fixed" aria-label="固定标题栏"><i class="icon-pushpin" aria-hidden="true"></i></a>
         </nav>
       </div>
     </div>
     <pre>
-<code>&lt;div class=&quot;heading&quot;&gt;
-  &lt;div class=&quot;avatar&quot;&gt;&lt;i class=&quot;icon-home&quot;&gt;&lt;/i&gt;&lt;/div&gt;
-  &lt;div class=&quot;title&quot;&gt;&lt;strong&gt;ZUI&lt;/strong&gt;&lt;/div&gt;
-  &lt;nav class=&quot;nav&quot;&gt;
-    &lt;a&gt;&lt;i class=&quot;icon-search&quot;&gt;&lt;/i&gt;&lt;/a&gt;
-    &lt;a&gt;&lt;i class=&quot;icon-bars&quot;&gt;&lt;/i&gt;&lt;/a&gt;
+<code>&lt;div class="heading"&gt;
+  &lt;div class="avatar circle primary"&gt;&lt;i class="icon-home"&gt;&lt;/i&gt;&lt;/div&gt;
+  &lt;div class="title"&gt;&lt;strong&gt;MZUI&lt;/strong&gt;&lt;/div&gt;
+  &lt;nav class="nav"&gt;
+    &lt;a href="#heading-styles" aria-label="外观选项"&gt;&lt;i class="icon-adjust" aria-hidden="true"&gt;&lt;/i&gt;&lt;/a&gt;
+    &lt;a href="#heading-fixed" aria-label="固定标题栏"&gt;&lt;i class="icon-pushpin" aria-hidden="true"&gt;&lt;/i&gt;&lt;/a&gt;
   &lt;/nav&gt;
 &lt;/div&gt;</code></pre>
     <hr class="space">
@@ -94,21 +94,21 @@
     <div class="box outline">
       <div class="heading">
         <nav class="nav">
-          <a><i class="icon-bars"></i></a>
+          <a href="#heading-fixed" aria-label="固定标题栏"><i class="icon-pushpin" aria-hidden="true"></i></a>
         </nav>
         <div class="title text-center"><strong>MZUI</strong></div>
         <nav class="nav">
-          <a><i class="icon-search"></i></a>
+          <a href="#heading-styles" aria-label="外观选项"><i class="icon-adjust" aria-hidden="true"></i></a>
         </nav>
       </div>
     </div>
-    <pre class="prettyprint"><code>&lt;div class=&quot;heading&quot;&gt;
-  &lt;nav class=&quot;nav&quot;&gt;
-    &lt;a&gt;&lt;i class=&quot;icon-bars&quot;&gt;&lt;/i&gt;&lt;/a&gt;
+    <pre class="prettyprint"><code>&lt;div class="heading"&gt;
+  &lt;nav class="nav"&gt;
+    &lt;a href="#heading-fixed" aria-label="固定标题栏"&gt;&lt;i class="icon-pushpin" aria-hidden="true"&gt;&lt;/i&gt;&lt;/a&gt;
   &lt;/nav&gt;
-  &lt;div class=&quot;title <em>text-center</em>&quot;&gt;&lt;strong&gt;MZUI&lt;/strong&gt;&lt;/div&gt;
-  &lt;nav class=&quot;nav&quot;&gt;
-    &lt;a&gt;&lt;i class=&quot;icon-search&quot;&gt;&lt;/i&gt;&lt;/a&gt;
+  &lt;div class="title text-center"&gt;&lt;strong&gt;MZUI&lt;/strong&gt;&lt;/div&gt;
+  &lt;nav class="nav"&gt;
+    &lt;a href="#heading-styles" aria-label="外观选项"&gt;&lt;i class="icon-adjust" aria-hidden="true"&gt;&lt;/i&gt;&lt;/a&gt;
   &lt;/nav&gt;
 &lt;/div&gt;</code></pre>
   </div>
@@ -116,18 +116,18 @@
 
 <div class="section">
   <div class="heading">
-    <div class="title"><strong>固定标题栏</strong></div>
+    <div class="title"><strong id="heading-fixed">固定标题栏</strong></div>
   </div>
   <div class="box">
     <p>标题栏作为应用全局标题栏通常需要固定在页面顶部或底部。在 <code>&lt;body&gt;</code> 或 <code>.page</code> 上使用辅助类 <code>.with-heading-top</code> 或 <code>.with-heading-bottom</code>，并在 <code>.heading</code> 上使用辅助类 <code>.affix.dock-top</code> 或 <code>.affix.dock-bottom</code>。</p>
   </div>
-  <pre class="prettyprint"><code><span class="muted">// &#x56fa;&#x5b9a;&#x5728;&#x9876;&#x90e8;</span>
+  <pre class="prettyprint"><code><span class="muted">&lt;!-- &#x56fa;&#x5b9a;&#x5728;&#x9876;&#x90e8; --&gt;</span>
 &lt;body class=&quot;<em>with-heading-top</em>&quot;&gt;
   &lt;header class=&quot;<em>heading affix dock-top</em>&quot;&gt;
     ...
   &lt;/header&gt;
 &lt;/body&gt;</code></pre>
-  <pre class="prettyprint"><code><span class="muted">// 固定在底部</span>
+  <pre class="prettyprint"><code><span class="muted">&lt;!-- 固定在底部 --&gt;</span>
 &lt;body class=&quot;<em>with-heading-bottom</em>&quot;&gt;
   &lt;footer class=&quot;<em>heading affix dock-bottom</em>&quot;&gt;
     ...
@@ -136,7 +136,7 @@
   <div class="box">
     <p>在同一个页面可以同时将两个应用标题栏分别固定顶部和底部。</p>
   </div>
-  <pre class="prettyprint"><code><span class="muted">// 固定在顶部和底部</span>
+  <pre class="prettyprint"><code><span class="muted">&lt;!-- 固定在顶部和底部 --&gt;</span>
 &lt;body class=&quot;<em>with-heading-top with-heading-bottom</em>&quot;&gt;
   &lt;header class=&quot;<em>heading affix dock-top</em>&quot;&gt;
     ...
@@ -147,9 +147,9 @@
   &lt;/footer&gt;
 &lt;/body&gt;</code></pre>
   <div class="box">
-    <p>当应用标题栏固定时，可以为 <code>.heading.affix</code> 使用 <code>.dock-auto</code> 来让固定的应用标题栏响应页面滚动事件并在合适的时候自动隐藏和显示。</p>
+    <p>加载经典滚动监听插件后，为固定标题栏添加 <code>.dock-auto</code>，窗口向下滚动时会收起标题栏，向上滚动时恢复显示。</p>
   </div>
-  <pre class="prettyprint"><code><span class="muted">// 固定在顶部和底部并自动显示或隐藏</span>
+  <pre class="prettyprint"><code><span class="muted">&lt;!-- 固定在顶部和底部并自动显示或隐藏 --&gt;</span>
 &lt;body class=&quot;with-heading-top with-heading-bottom&quot;&gt;
   &lt;header class=&quot;heading affix dock-top <em>dock-auto</em>&quot;&gt;
     ...
@@ -163,7 +163,7 @@
 
 <div class="section">
   <div class="heading">
-    <div class="title"><strong>外观选项</strong></div>
+    <div class="title"><strong id="heading-styles">外观选项</strong></div>
   </div>
   <div class="box">
     <p class="space-sm">外观选项用法参考 <strong class="text-link">基础 > 外观</strong> 章节。以下列举的常见用法。</p>
@@ -172,11 +172,11 @@
     <div class="box outline">
       <div class="heading divider">
         <nav class="nav">
-          <a><i class="icon-bars"></i></a>
+          <a href="#heading-fixed" aria-label="固定标题栏"><i class="icon-pushpin" aria-hidden="true"></i></a>
         </nav>
         <div class="title"><strong>MZUI</strong></div>
         <nav class="nav">
-          <a><i class="icon-search"></i></a>
+          <a href="#heading-styles" aria-label="外观选项"><i class="icon-adjust" aria-hidden="true"></i></a>
         </nav>
       </div>
     </div>
@@ -185,11 +185,11 @@
     <div class="box outline">
       <div class="heading gray">
         <nav class="nav">
-          <a><i class="icon-bars"></i></a>
+          <a href="#heading-fixed" aria-label="固定标题栏"><i class="icon-pushpin" aria-hidden="true"></i></a>
         </nav>
         <div class="title"><strong>MZUI</strong></div>
         <nav class="nav">
-          <a><i class="icon-search"></i></a>
+          <a href="#heading-styles" aria-label="外观选项"><i class="icon-adjust" aria-hidden="true"></i></a>
         </nav>
       </div>
     </div>
@@ -199,11 +199,11 @@
     <div class="box outline">
       <div class="heading dark">
         <nav class="nav">
-          <a><i class="icon-bars"></i></a>
+          <a href="#heading-fixed" aria-label="固定标题栏"><i class="icon-pushpin" aria-hidden="true"></i></a>
         </nav>
         <div class="title"><strong>MZUI</strong></div>
         <nav class="nav">
-          <a><i class="icon-search"></i></a>
+          <a href="#heading-styles" aria-label="外观选项"><i class="icon-adjust" aria-hidden="true"></i></a>
         </nav>
       </div>
     </div>
@@ -213,11 +213,11 @@
     <div class="box outline">
       <div class="heading primary">
         <nav class="nav">
-          <a><i class="icon-bars"></i></a>
+          <a href="#heading-fixed" aria-label="固定标题栏"><i class="icon-pushpin" aria-hidden="true"></i></a>
         </nav>
         <div class="title"><strong>MZUI</strong></div>
         <nav class="nav">
-          <a><i class="icon-search"></i></a>
+          <a href="#heading-styles" aria-label="外观选项"><i class="icon-adjust" aria-hidden="true"></i></a>
         </nav>
       </div>
     </div>
@@ -227,11 +227,11 @@
     <div class="box outline">
       <div class="heading primary-pale">
         <nav class="nav">
-          <a><i class="icon-bars"></i></a>
+          <a href="#heading-fixed" aria-label="固定标题栏"><i class="icon-pushpin" aria-hidden="true"></i></a>
         </nav>
         <div class="title"><strong>MZUI</strong></div>
         <nav class="nav">
-          <a><i class="icon-search"></i></a>
+          <a href="#heading-styles" aria-label="外观选项"><i class="icon-adjust" aria-hidden="true"></i></a>
         </nav>
       </div>
     </div>
@@ -241,11 +241,11 @@
     <div class="box outline">
       <div class="heading primary outline">
         <nav class="nav">
-          <a><i class="icon-bars"></i></a>
+          <a href="#heading-fixed" aria-label="固定标题栏"><i class="icon-pushpin" aria-hidden="true"></i></a>
         </nav>
         <div class="title"><strong>MZUI</strong></div>
         <nav class="nav">
-          <a><i class="icon-search"></i></a>
+          <a href="#heading-styles" aria-label="外观选项"><i class="icon-adjust" aria-hidden="true"></i></a>
         </nav>
       </div>
     </div>
@@ -255,11 +255,11 @@
     <div class="box outline">
       <div class="heading success rounded">
         <nav class="nav">
-          <a><i class="icon-bars"></i></a>
+          <a href="#heading-fixed" aria-label="固定标题栏"><i class="icon-pushpin" aria-hidden="true"></i></a>
         </nav>
         <div class="title"><strong>MZUI</strong></div>
         <nav class="nav">
-          <a><i class="icon-search"></i></a>
+          <a href="#heading-styles" aria-label="外观选项"><i class="icon-adjust" aria-hidden="true"></i></a>
         </nav>
       </div>
     </div>
