@@ -45,3 +45,9 @@
   ```
 - 预期长名称在首列边界裁切，实际覆盖第二列文字。首格宽 120px，内容宽 374px，计算出的 `overflow` 为 `visible`。
 - 定位：`src/less/table.less` 在表格上设置 `overflow: hidden`，而单元格从行继承 `overflow`。可先在单元格内用带 `.text-ellipsis` 的块级元素包裹长文本。
+
+### 浅色轮廓按钮悬停时文字与背景同色
+
+- 加载当前构建的完整 CSS，使用默认浅色主题，悬停在 `<button class="primary-pale outline hover-solid">更新</button>` 上。
+- 预期悬停时仍能看清文字。实际前景和背景都为 `#1b5fc6`。
+- 定位：`src/less/mixins/color-variant.less` 的 `.color-pale-variant` 为轮廓文字设置了 `!important`，悬停文字规则优先级较低，只有背景色变化。
