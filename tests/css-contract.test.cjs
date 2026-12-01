@@ -74,6 +74,13 @@ test('the twelve grid spans and nested gutters preserve custom spacing on both a
     assert.match(declarations(css, `.${axis}.gutterless .cell`), /padding: 0\s*!important/);
   }
 });
+test('the published Less grid preserves !important on custom spacing', async () => {
+  const grid = require.resolve('mzui/less/layout/layout.grid.less');
+  const {css} = await less.render('@import ' + JSON.stringify(grid) + ';\n@space: 12px !important;', {math: 'always'});
+  assert.equal(declarations(css, '.row .cell').trim(), 'padding: 3px !important;');
+  assert.equal(declarations(css, '.column.gutter-lg').trim(), 'margin: -6px -6px 0 !important;');
+  assert.equal(declarations(css, '.row.gutter-sm .column').trim(), 'margin: -1.5px !important;');
+});
 test.describe('standard edition CSS', () => {
   let css;
   test.before(async () => {

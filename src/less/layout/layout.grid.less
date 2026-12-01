@@ -49,7 +49,8 @@
 
 // Gutter options
 
-.mzui-grid-gutter(@gap) {
+.mzui-grid-gutter(@divisor) {
+  @gap: (@space / @divisor);
   margin: -@gap -@gap 0;
 
   &:not(:last-child) {margin-bottom: @gap;}
@@ -64,10 +65,10 @@
 
 .row,
 .column {
-  .mzui-grid-gutter((@space / 4));
+  .mzui-grid-gutter(4);
 
-  &.gutter-lg {.mzui-grid-gutter((@space / 2));}
-  &.gutter-sm {.mzui-grid-gutter((@space / 8));}
+  &.gutter-lg {.mzui-grid-gutter(2);}
+  &.gutter-sm {.mzui-grid-gutter(8);}
 
   &.gutterless {
 
