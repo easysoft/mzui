@@ -33,7 +33,7 @@
         </tr>
         <tr>
           <td><code>.cell-1</code> ~ <code>.cell-12</code></td>
-          <td>提供宽度为 1/12 到 12/12 的大小的单元格</td>
+          <td>直接放在行内时指定宽度，直接放在列内时指定高度，比例为 1/12 到 12/12</td>
         </tr>
         <tr>
           <td><code>.tile</code></td>
@@ -57,7 +57,7 @@
         </tr>
       </tbody>
     </table>
-    <p>将 <code>.row</code> 或 <code>.column</code> 放置在 <code>.container</code> 内使用，可以使行或列重新获得内边距。</p>
+    <p>行与列通过负外边距抵消单元格间距。用 <code>.container</code> 包住栅格，可以在页面两侧留出内边距。</p>
   </div>
 
 </section>
@@ -97,14 +97,11 @@
     <p>使用 <code>.cell-1</code> ~ <code>.cell-12</code> 来手动指定单元格显示的宽度。指定宽度的单元格同样可以和自动宽度的单元格一起使用。</p>
     <div class="container tiles">
       <div class="row">
-        <div class="cell-6"><div class="tile primary">.cell-6</div></div>
-      </div>
-      <div class="row">
         <div class="cell-4"><div class="tile green">.cell-4</div></div>
         <div class="cell-8"><div class="tile green">.cell-8</div></div>
       </div>
       <div class="row">
-        <div class="cell-1"><div class="tile red">-1</div></div>
+        <div class="cell-1"><div class="tile red">1/12</div></div>
         <div class="cell-2"><div class="tile red">.cell-2</div></div>
         <div class="cell-3"><div class="tile red">.cell-3</div></div>
         <div class="cell-6"><div class="tile red">.cell-6</div></div>
@@ -116,6 +113,19 @@
         <div class="cell"><div class="tile info">.cell (自动)</div></div>
       </div>
     </div>
+    <p>例如在一行显示订单合计，标签占 8 格，数值占余下的 4 格。</p>
+    <div class="container">
+      <div class="row">
+        <div class="cell-8"><div class="tile">订单合计</div></div>
+        <div class="cell-4"><div class="tile text-right">¥128.00</div></div>
+      </div>
+    </div>
+    <pre class="prettyprint"><code>&lt;div class="container"&gt;
+  &lt;div class="row"&gt;
+    &lt;div class="cell-8"&gt;&lt;div class="tile"&gt;订单合计&lt;/div&gt;&lt;/div&gt;
+    &lt;div class="cell-4"&gt;&lt;div class="tile text-right"&gt;¥128.00&lt;/div&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
   </div>
 
 </div>
