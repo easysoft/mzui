@@ -291,6 +291,40 @@ test('reopening during the hide animation does not lose the new target', async t
     assert.equal($('.messager .title').text(), 'second');
 });
 
+for (const next of ['destroy', 'show', 'show then hide']) {
+    test('finishing an animated hide respects a callback that chooses to ' + next, async t => {
+        const {window, $} = await setup(t);
+        const time = clock(window);
+        const display = panel($, {name: 'initial', target: '!new', backdrop: true, animate: true, duration: 100});
+        const callbacks = [];
+        display.show();
+        time.tick(10);
+        display.hide(() => {
+            callbacks.push('hidden');
+            if (next === 'destroy') display.destroy();
+            else {
+                display.show({name: 'replacement', content: 'replacement'}, () => callbacks.push('shown'));
+                if (next === 'show then hide') display.hide(() => callbacks.push('closed'));
+            }
+        });
+        display.show({name: 'stale'}, () => callbacks.push('stale'));
+        time.tick(300);
+        assert.equal($('#displayLayer-initial, #backdrop-initial, #displayLayer-stale, #backdrop-stale').length, 0);
+        assert.equal($('body').hasClass('display-show-stale'), false);
+        if (next === 'show') {
+            assert.deepEqual(callbacks, ['hidden', 'shown']);
+            assert.equal($.Display.last, 'replacement');
+            assert.equal($.Display.all.replacement, display);
+            assert.equal(display.isShow(), true);
+            display.destroy();
+        } else {
+            assert.deepEqual(callbacks, next === 'destroy' ? ['hidden'] : ['hidden', 'closed']);
+        }
+        assert.deepEqual(Object.keys($.Display.all), []);
+        assert.equal($('.display-layer, .display-backdrop').length, 0);
+    });
+}
+
 test('replacing a display releases its previous trigger, layer and dismissal target even if the new show is cancelled', async t => {
     const {$} = await setup(t, '<div id="panel"></div><button id="trigger">Open</button>');
     const remaining = panel($, {name: 'remaining'});

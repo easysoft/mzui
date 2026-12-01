@@ -465,7 +465,11 @@
         if(that.destroyed) return;
         that._clearTimers();
         that._cancelRemote();
-        if(that.finishHide) that.finishHide();
+        if(that.finishHide) {
+            that.finishHide();
+            // The hidden callbacks can destroy this instance or start a new transition.
+            if(that.destroyed || that.last || that.finishHide) return;
+        }
         var previous = that.last;
         if(previous) {
             that._deactivateTarget(previous);
