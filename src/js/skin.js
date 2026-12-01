@@ -37,7 +37,7 @@
             skinName = skin[0];
             skin = skin[1];
             var skinNum = parseInt(skin);
-            if(skinNum !== NaN) skin = skinNum;
+            if(!Number.isNaN(skinNum)) skin = skinNum;
         }
 
         if(skin === '' || skin === undefined || skin === 'random') {

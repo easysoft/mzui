@@ -21,3 +21,15 @@ for (const version of [3, 4]) test(`Skin reuses a named zero index with jQuery $
     assert.equal(named[0].style.backgroundColor, direct[0].style.backgroundColor);
     assert.equal(named.data('mzui.skin').color.hexStr(), '#e05151');
 });
+
+for (const version of [3, 4]) test(`Skin preserves inline hex colors and numeric indices with jQuery ${version}`, t => {
+    const $ = setup(t, version);
+    const inline = $('<span>').skin({skin: 'accent:#345264'});
+    assert.equal($.Skin.all.accent, '#345264');
+    assert.equal(inline.data('mzui.skin').color.hexStr(), '#345264');
+    assert.equal($('<span>').skin({skin: 'accent'})[0].style.backgroundColor, inline[0].style.backgroundColor);
+
+    const numbered = $('<span>').skin({skin: 'team:12'});
+    assert.equal($.Skin.all.team, 12);
+    assert.equal(numbered[0].style.backgroundColor, $('<span>').skin({skin: 12})[0].style.backgroundColor);
+});

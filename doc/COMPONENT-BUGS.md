@@ -28,6 +28,7 @@
 - 复现：`$('<span>').skin({skin: 'accent:#345264'})`，然后检查 `$.Skin.all.accent`。
 - 预期保存并使用 `#345264`，实际保存 `NaN`，元素显示为灰色。
 - 定位：`src/js/skin.js` 的 `paint` 使用 `skinNum !== NaN` 判断解析是否成功，该条件始终成立。需要命名固定颜色时可先调用 `$.Skin.set('accent', '#345264')`。
+- 已修复。只有解析出整数时才替换原值。`tests/skin-color.test.cjs` 验证十六进制颜色可绘制并按名称复用，内联数字仍保存为编号。
 
 ### Color 的校验和解析接受不同的输入
 
