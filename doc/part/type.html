@@ -1,10 +1,14 @@
 <div class="section">
   <div class="heading">
-    <div class="title"><strong><code>.artice</code></strong></div>
+    <div class="title"><strong><code>.article</code></strong></div>
   </div>
   <div class="box article">
-    <p>如果要使得文本内容具有排版样式，请将 <code>p</code>、<code>h1</code>、<code>small</code> 等标签置于 <code>.article</code> 标签内。</p>
+    <p>在正文容器上添加 <code>.article</code>，让图片适应容器宽度，并为文中的链接、引用和嵌套列表应用排版样式。</p>
   </div>
+  <pre class="prettyprint"><code>&lt;article class="article"&gt;
+  &lt;h2&gt;版本说明&lt;/h2&gt;
+  &lt;p&gt;本次更新包含移动端布局示例。&lt;/p&gt;
+&lt;/article&gt;</code></pre>
 </div>
 
 <div class="section">
@@ -63,7 +67,7 @@
     <div class="title"><strong>链接</strong>：<code>.text-link</code></div>
   </div>
   <div class="box article">
-    <p>这段文本里面包含<a class='text-link'>链接</a>。</p>
+    <p>查看 <a class="text-link" href="https://github.com/easysoft/mzui">MZUI 源码</a>。</p>
   </div>
 </div>
 
@@ -75,20 +79,20 @@
     <p class="text-left">水平向左对齐：<code>.text-left</code></p>
     <p class="text-right">水平向右对齐：<code>.text-right</code></p>
     <p class="text-center">水平居中对齐：<code>.text-center</code></p>
-    <p class="text-justify hidden">水平两端对齐：<code>.text-justify</code></p>
-    <p class="text-nowrap" style="overflow: hidden">禁用文本换行显示。这是一行非常非常非常长的文本，长到你可能不想全部看完。既然如此，不如仅仅显示你想看的，最后的内容再精彩也就看不到了。</p>
-    <p class="text-ellipsis" style="overflow: hidden">在一行截断文本。这是一行非常非常非常长的文本，长到你可能不想全部看完。既然如此，不如仅仅显示你想看的，最后的内容再精彩也就看不到了。</p>
+    <p><code>.text-nowrap</code> 保持单行，<code>.text-ellipsis</code> 还会在宽度不足时显示省略号。</p>
+    <p class="text-nowrap">订单编号 MZ-1024</p>
+    <p class="text-ellipsis" style="max-width: 9rem">订单 MZ-1024 的收件地址已更新，请核对后发货。</p>
   </div>
 </div>
 
-<div class="section hidden">
+<div class="section">
   <div class="heading">
     <div class="title"><strong>大小写转换</strong></div>
   </div>
   <div class="box article">
-    <p class="text-lowercase">小写：<code>.text-lowercase</code></p>
-    <p class="text-uppercase">大写：<code>.text-uppercase</code></p>
-    <p class="text-capitalize">首字母大写：<code>.text-capitalize</code></p>
+    <p><code>.text-lowercase</code> <span class="text-lowercase">Order Status</span></p>
+    <p><code>.text-uppercase</code> <span class="text-uppercase">Order Status</span></p>
+    <p><code>.text-capitalize</code> <span class="text-capitalize">order status</span></p>
   </div>
 </div>
 
@@ -115,6 +119,6 @@
     <div class="title"><strong>引用</strong>：<code>blockquote</code></div>
   </div>
   <div class="box article">
-    <blockquote>高尔基同志说过：……（我忘了）</blockquote>
+    <blockquote>用户反馈中最常见的需求是能在手机上快速查到订单状态。</blockquote>
   </div>
 </div>
