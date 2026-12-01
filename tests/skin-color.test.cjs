@@ -33,3 +33,21 @@ for (const version of [3, 4]) test(`Skin preserves inline hex colors and numeric
     assert.equal($.Skin.all.team, 12);
     assert.equal(numbered[0].style.backgroundColor, $('<span>').skin({skin: 12})[0].style.backgroundColor);
 });
+
+for (const version of [3, 4]) {
+    test(`Color rejects non-hex characters in both entry points with jQuery ${version}`, t => {
+        const {Color} = setup(t, version);
+        for (const input of ['#___', '#12[abc', '#12', '#ggg']) {
+            assert.equal(Color.isColor(input), false, input);
+            assert.throws(() => new Color(input), /Wrong hex string/, input);
+        }
+    });
+
+    test(`Color parses whitespace-padded hex values accepted by validation with jQuery ${version}`, t => {
+        const {Color} = setup(t, version);
+        for (const [input, expected] of [[' #aBc ', '#aabbcc'], ['\t#A1b2C3\n', '#a1b2c3'], ['TRANSPARENT', 'transparent']]) {
+            assert.equal(Color.isColor(input), true, input);
+            assert.equal(new Color(input).toCssStr(), expected);
+        }
+    });
+}

@@ -9,7 +9,7 @@
 !(function($, Math, undefined) {
     'use strict';
 
-    var hexReg = /^#([0-9a-fA-f]{3}|[0-9a-fA-f]{6})$/,
+    var hexReg = /^#(?:[0-9a-f]{3}){1,2}$/i,
         N255 = 255,
         N360 = 360,
         N100 = 100,
@@ -260,7 +260,7 @@
 
     /* helpers */
     function hexToRgb(hex) {
-        hex = hex.toLowerCase();
+        hex = hex.trim();
         if(hex && hexReg.test(hex)) {
             var i;
             if(hex.length === 4) {
@@ -287,7 +287,7 @@
     }
 
     function isColor(hex) {
-        return typeof(hex) === STR_STRING && (hex.toLowerCase() === 'transparent' || hexReg.test(hex.toLowerCase().trim()));
+        return typeof(hex) === STR_STRING && (hex.toLowerCase() === 'transparent' || hexReg.test(hex.trim()));
     }
 
     function hslToRgb(hsl) {

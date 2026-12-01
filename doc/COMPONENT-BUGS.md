@@ -35,6 +35,7 @@
 - `$.Color.isColor('#___')` 返回 `true`，`new $.Color('#___').hexStr()` 得到无效的 `#NaNNaNNaN`。预期校验拒绝非法十六进制字符。
 - `$.Color.isColor(' #abc ')` 同样返回 `true`，构造时却抛出 `Wrong hex string!`。预期通过校验的颜色可以构造。
 - 定位：`src/js/color.js` 的 `hexReg` 使用包含下划线的字符范围 `A-f`。`isColor` 和 `hexToRgb` 对首尾空格的处理也不同。
+- 已修复。校验与构造都去掉十六进制字符串的首尾空白，并检查三位或六位合法字符。`tests/skin-color.test.cjs` 覆盖非法字符、混合大小写、空白和透明色。
 
 ### 固定布局表格的长文本覆盖相邻列
 
