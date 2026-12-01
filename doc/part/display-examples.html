@@ -4,13 +4,14 @@
   </div>
   <div class="box">
     <div class="box outline">
-      <button type="button" class="btn primary outline" data-display data-target="#taget1" data-trigger-method="toggle" data-animate="false">显示与隐藏</button>
+      <button type="button" class="btn primary outline" data-display data-target="#target1" data-trigger-method="toggle" data-animate="false">显示与隐藏</button>
       <hr class="space">
-      <div class="box red in" id="taget1">用来显示或隐藏的内容</div>
+      <div class="box red in" id="target1">用来显示或隐藏的内容</div>
     </div>
   </div>
-  <pre class="prettyprint"><code>&lt;button type=&quot;button&quot; class=&quot;btn primary&quot; data-display data-target=&quot;#taget1&quot; data-trigger-method=&quot;toggle&quot;&gt;显示与隐藏&lt;/button&gt;
-&lt;div class=&quot;red box fade in&quot; id=&quot;taget1&quot;&gt;用来显示或隐藏的内容&lt;/div&gt;</code></pre>
+  <pre class="prettyprint"><code>&lt;button type=&quot;button&quot; class=&quot;btn primary outline&quot; data-display data-target=&quot;#target1&quot; data-trigger-method=&quot;toggle&quot; data-animate=&quot;false&quot;&gt;显示与隐藏&lt;/button&gt;
+&lt;hr class=&quot;space&quot;&gt;
+&lt;div class=&quot;box red in&quot; id=&quot;target1&quot;&gt;用来显示或隐藏的内容&lt;/div&gt;</code></pre>
 </div>
 
 <div class="section">
@@ -22,7 +23,7 @@
       <button type="button" class="btn primary outline" data-display data-backdrop="clean" data-target="!new" data-trigger-method="toggle" data-arrow="true" data-content="Hello" data-placement="beside-bottom" data-template="<div class='layer has-padding'>{0}</div>">显示弹出面板</button>
     </div>
   </div>
-  <pre class="prettyprint"><code>&lt;button type=&quot;button&quot; class=&quot;btn primary outline&quot; data-display data-backdrop=&quot;clean&quot; data-target=&quot;!new&quot; data-trigger-method=&quot;toggle&quot; data-arrow=&quot;true&quot; data-content=&quot;Hello&quot; data-placement=&quot;beside-top&quot; data-template=&quot;&lt;div class=&#x27;layer has-padding&#x27;&gt;{0}&lt;/div&gt;&quot;&gt;显示弹出面板&lt;/button&gt;</code></pre>
+  <pre class="prettyprint"><code>&lt;button type=&quot;button&quot; class=&quot;btn primary outline&quot; data-display data-backdrop=&quot;clean&quot; data-target=&quot;!new&quot; data-trigger-method=&quot;toggle&quot; data-arrow=&quot;true&quot; data-content=&quot;Hello&quot; data-placement=&quot;beside-bottom&quot; data-template=&quot;&lt;div class=&#x27;layer has-padding&#x27;&gt;{0}&lt;/div&gt;&quot;&gt;显示弹出面板&lt;/button&gt;</code></pre>
   <h5 class="box"><span class="label green">内置插件</span> <strong class="code">popover</strong></h5>
   <pre class="prettyprint"><code>&lt;button type=&quot;button&quot; class=&quot;btn primary outline&quot; data-display=&quot;popover&quot; data-content=&quot;Hello&quot;&gt;显示弹出面板&lt;/button&gt;</code></pre>
 </div>
@@ -82,7 +83,7 @@
     </div>
   </div>
   <pre class="prettyprint"><code>&lt;button type=&quot;button&quot; class=&quot;btn primary outline&quot; data-display data-backdrop=&quot;clean&quot; data-target=&quot;#target3&quot; data-target-dismiss=&quot;true&quot; data-placement=&quot;beside-bottom-start&quot;&gt;打开下拉菜单&lt;/button&gt;
-&lt;div id=&quot;target3&quot; class=&quot;layer hidden&quot;&gt;
+&lt;div id=&quot;target3&quot; class=&quot;layer hidden fade&quot;&gt;
   &lt;div class=&quot;list&quot; style=&quot;min-width: 10rem&quot;&gt;
     &lt;a class=&quot;item&quot;&gt;确认&lt;/a&gt;
     &lt;a class=&quot;item&quot;&gt;编辑&lt;/a&gt;
@@ -128,7 +129,6 @@ $.messager.show('消息内容', {type: 'success', placement: 'top'});</code></pr
         </div>
         <div class="content article box">
           <p>这是对话框内容</p>
-          <p>^_^....</p>
         </div>
       </div>
     </div>
@@ -141,7 +141,6 @@ $.messager.show('消息内容', {type: 'success', placement: 'top'});</code></pr
   &lt;/div&gt;
   &lt;div class=&quot;content article box&quot;&gt;
     &lt;p&gt;这是对话框内容&lt;/p&gt;
-    &lt;p&gt;^_^....&lt;/p&gt;
   &lt;/div&gt;
 &lt;/div&gt;</code></pre>
   <h5 class="box"><span class="label green">内置插件</span> <strong class="code">modal</strong></h5>
@@ -154,11 +153,10 @@ $.messager.show('消息内容', {type: 'success', placement: 'top'});</code></pr
   </div>
   <div class="box">
     <div class="box outline">
-      <button type="button" class="btn primary outline" data-display data-backdrop="true" data-target="!new" data-placement="bottom" data-remote="doc/part/remote-content-example.html" data-template="<div class='modal'>{0}</div>">打开远程对话框</button>
-      </div>
+      <button type="button" class="btn primary outline" data-display data-backdrop="true" data-target="!new" data-placement="bottom" data-remote="doc/part/remote-content-example.html" data-target-class="modal" data-aria-label="远程内容">打开远程对话框</button>
     </div>
   </div>
-  <pre class="prettyprint"><code>&lt;button type=&quot;button&quot; class=&quot;btn primary outline&quot; data-display data-backdrop=&quot;true&quot; data-target=&quot;#target4&quot; data-placement=&quot;bottom&quot; data-remote=&quot;doc/part/remote-content-example.html&quot; data-template=&quot;&lt;div class=&#x27;modal&#x27;&gt;{0}&lt;/div&gt;&quot;&gt;打开远程对话框&lt;/button&gt;</code></pre>
+  <pre class="prettyprint"><code>&lt;button type=&quot;button&quot; class=&quot;btn primary outline&quot; data-display data-backdrop=&quot;true&quot; data-target=&quot;!new&quot; data-placement=&quot;bottom&quot; data-remote=&quot;doc/part/remote-content-example.html&quot; data-target-class=&quot;modal&quot; data-aria-label=&quot;远程内容&quot;&gt;打开远程对话框&lt;/button&gt;</code></pre>
   <h5 class="box"><span class="label green">内置插件</span> <strong class="code">modal</strong></h5>
   <pre class="prettyprint"><code>&lt;button type=&quot;button&quot; data-display=&quot;modal&quot; data-remote=&quot;doc/part/remote-content-example.html&quot;&gt;打开对话框&lt;/button&gt;</code></pre>
 </div>
@@ -169,10 +167,10 @@ $.messager.show('消息内容', {type: 'success', placement: 'top'});</code></pr
   </div>
   <div class="box">
     <div class="box outline">
-      <div id="test" data-display data-trigger="false" data-target="!self" data-display-auto data-remote="doc/part/remote-content-example.html" data-name='test'></div>
+      <div data-display="self" data-remote="doc/part/remote-content-example.html">正在加载示例内容…</div>
     </div>
   </div>
-  <pre class="prettyprint"><code>&lt;div id=&quot;test&quot; data-display data-trigger=&quot;false&quot; data-target=&quot;!self&quot; data-display-auto data-remote=&quot;doc/part/remote-content-example.html&quot; data-name=&#x27;test&#x27;&gt;此处的内容将会被远程内容取代&lt;/div&gt;</code></pre>
+  <pre class="prettyprint"><code>&lt;div data-display=&quot;self&quot; data-remote=&quot;doc/part/remote-content-example.html&quot;&gt;正在加载示例内容…&lt;/div&gt;</code></pre>
 </div>
 
 <div class="section">
@@ -182,9 +180,9 @@ $.messager.show('消息内容', {type: 'success', placement: 'top'});</code></pr
   <div class="box">
     <div class="box outline">
       <nav class="nav" data-display data-selector="a" data-show-single="true" data-active-class="active" data-animate="false">
-        <a class="active" data-target="#tab1">标签1</a>
-        <a data-target="#tab2">标签2</a>
-        <a data-target="#tab3">标签3</a>
+        <a class="active" href="#tab1">标签1</a>
+        <a href="#tab2">标签2</a>
+        <a href="#tab3">标签3</a>
       </nav>
       <div>
         <div class="box primary in" id="tab1">Tab1 内容</div>
@@ -193,10 +191,10 @@ $.messager.show('消息内容', {type: 'success', placement: 'top'});</code></pr
       </div>
     </div>
   </div>
-  <pre class="prettyprint"><code>&lt;nav class=&quot;nav&quot; data-display data-selector=&quot;a&quot; data-show-single=&quot;true&quot; data-active-class=&quot;active&quot;&gt;
-  &lt;a class=&quot;active&quot; data-target=&quot;#tab1&quot;&gt;标签1&lt;/a&gt;
-  &lt;a data-target=&quot;#tab2&quot;&gt;标签2&lt;/a&gt;
-  &lt;a data-target=&quot;#tab3&quot;&gt;标签3&lt;/a&gt;
+  <pre class="prettyprint"><code>&lt;nav class=&quot;nav&quot; data-display data-selector=&quot;a&quot; data-show-single=&quot;true&quot; data-active-class=&quot;active&quot; data-animate=&quot;false&quot;&gt;
+  &lt;a class=&quot;active&quot; href=&quot;#tab1&quot;&gt;标签1&lt;/a&gt;
+  &lt;a href=&quot;#tab2&quot;&gt;标签2&lt;/a&gt;
+  &lt;a href=&quot;#tab3&quot;&gt;标签3&lt;/a&gt;
 &lt;/nav&gt;
 &lt;div&gt;
   &lt;div class=&quot;box primary in&quot; id=&quot;tab1&quot;&gt;Tab1 内容&lt;/div&gt;
