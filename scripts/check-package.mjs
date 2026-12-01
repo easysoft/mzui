@@ -4,16 +4,15 @@ import os from 'node:os';
 import path from 'node:path';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
-import {fileURLToPath, pathToFileURL} from 'node:url';
+import {pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {build as bundle} from 'esbuild';
 import less from 'less';
 import postcss from 'postcss';
 import {JSDOM} from 'jsdom';
-import {build as buildLibrary} from './build.mjs';
+import {build as buildLibrary, root} from './build.mjs';
 
 const runFile = promisify(execFile);
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const measured = data => ({bytes: data.length, gzipBytes: gzipSync(data).length});
 
@@ -58,8 +57,9 @@ export async function checkPackage({keep = false, reportPath, packOnly = false} 
         // Pack an isolated release tree; never run root prepack against the user's dist/.
         await buildLibrary({name: 'all', outdir: path.join(stage, 'dist')});
         await fs.writeFile(path.join(stage, 'package.json'), JSON.stringify(manifest, null, 2));
-        const releaseInputs = ['types', 'src/less', 'README.md', 'CHANGES.md', 'LICENSE', 'DESIGN.md', 'doc/MIGRATION.md', 'doc/NATIVE.md', 'doc/VALIDATION.md', 'scripts/README.md'];
-        for (const relative of releaseInputs) {
+        const contains = (entry, file) => file === entry || file.startsWith(entry + '/');
+        // dist is freshly built above. Every other publish input comes from the checkout.
+        for (const relative of manifest.files.filter(entry => !contains('dist', entry))) {
             const destination = path.join(stage, relative);
             await fs.mkdir(path.dirname(destination), {recursive: true});
             await fs.cp(path.join(root, relative), destination, {recursive: true});
@@ -68,12 +68,12 @@ export async function checkPackage({keep = false, reportPath, packOnly = false} 
         const packed = JSON.parse((await run(npm, ['pack', '--json', '--ignore-scripts'], stage, {env: npmEnvironment})).stdout)[0];
         const tarball = path.join(stage, packed.filename);
         assert((await fs.stat(tarball)).isFile(), 'npm pack did not produce a tarball');
-        const allowed = relative => relative === 'package.json' || manifest.files.some(entry => relative === entry || relative.startsWith(entry + '/'));
+        const allowed = relative => relative === 'package.json' || manifest.files.some(entry => contains(entry, relative));
         assert(packed.files.every(file => allowed(file.path)), 'Package contains a file outside the publish allowlist');
         assert(!packed.files.some(file => /^(?:node_modules|assets|test|tests|scripts)\//.test(file.path) && file.path !== 'scripts/README.md'), 'Package includes development-only resources');
         assert(!packed.files.some(file => file.path.endsWith('.zip') || file.path.includes('icomoon')), 'Package includes historical/design archives');
-        for (const relative of releaseInputs.filter(name => name.endsWith('.md') || name === 'LICENSE')) {
-            assert(packed.files.some(file => file.path === relative), `Package is missing ${relative}`);
+        for (const entry of manifest.files) {
+            assert(packed.files.some(file => contains(entry, file.path)), `Package is missing ${entry}`);
         }
         const packageSize = {bytes: packed.size, unpackedBytes: packed.unpackedSize, files: packed.files.length};
         if (packOnly) {
