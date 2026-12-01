@@ -3,7 +3,7 @@
     <div class="title"><strong>介绍</strong></div>
   </div>
   <div class="box article">
-    <p>Display 的核心功能是在特定时机在显示或隐藏目标并目标上展示内容。允许指定触发元素并绑定事件来决定显示或隐藏的时机。每次显示可以更新目标内的内容，这些内容可以是本地的、复制已有元素内容或者来自远程服务器。</p>
+    <p>Display 的核心功能是在指定时机显示或隐藏目标元素，并更新其中的内容。允许指定触发元素并绑定事件来决定显示或隐藏的时机。每次显示可以更新目标内的内容，这些内容可以是本地的、复制已有元素内容或者来自远程服务器。</p>
     <p>Display 拥有丰富的选项可供定制，使用不同的选项组合实现各种丰富的功能，例如打开对话框、显示悬浮消息、展示远程内容、实现标签页、打开下拉菜单等。</p>
     <h5>名称解释</h5>
     <table class="table bordered">
@@ -30,19 +30,16 @@
   <div class="box article">
     <h5 class="code">[data-display]</h5>
     <div class="box outline">
-      <a class="btn primary outline" data-display="messager" data-content="Hello" data-type="success">使用 Display 显示消息</a>
+      <button id="displayMessage" type="button" class="btn primary outline" data-display="messager" data-content="Hello" data-type="success">使用 Display 显示消息</button>
     </div>
   </div>
-  <pre class="prettyprint"><code>&lt;a id=&quot;test&quot; class=&quot;btn primary outline&quot; data-display=&quot;messager&quot; data-content=&quot;Hello&quot; data-type=&quot;success&quot;&gt;&#x4f7f;&#x7528; Display &#x663e;&#x793a;&#x6d88;&#x606f;&lt;/a&gt;</code></pre>
+  <pre class="prettyprint"><code>&lt;button id="displayMessage" type="button" class="btn primary outline" data-display="messager" data-content="Hello" data-type="success"&gt;使用 Display 显示消息&lt;/button&gt;</code></pre>
   <pre class="prettyprint"><code><span class="muted">// 使用 $().data('mzui.display') 获取 Display 实例</span>
-var myDisplay = $('#test').data('mzui.display');</code></pre>
+var myDisplay = $('#displayMessage').data('mzui.display');</code></pre>
   <h5 class="box code">$().display()</h5>
-  <pre class="prettyprint"><code><span class="muted">// HTML</span>
-&lt;a id=&quot;showDisplayMessage&quot; class=&quot;btn primary outline&quot; &gt;&#x4f7f;&#x7528; Display &#x663e;&#x793a;&#x6d88;&#x606f;&lt;/a&gt;
-
-<span class="muted">// Javascript</span>
-$('#showDisplayMessage').display({
-  display: 'messager'
+  <pre class="prettyprint"><code>&lt;button id="showDisplayMessage" type="button" class="btn primary outline"&gt;使用 Display 显示消息&lt;/button&gt;</code></pre>
+  <pre class="prettyprint"><code>$('#showDisplayMessage').display({
+  display: 'messager',
   content: 'Hello',
   type: 'success'
 });
@@ -63,9 +60,10 @@ myDisplay.show({
 });</code></pre>
 
   <h5 class="box code">$.Display.all[name]</h5>
-  <div class="box"><p>当已知一个 Display 实例的名称，可以根据实例名称直接从全局对象获取实例。</p></div>
-  <pre class="prettyprint"><code>var myNamedDisplay = $.Display.all['myDisplayName'];
-myNamedDisplay.show();</code></pre>
+  <div class="box"><p>目标显示期间，可以通过实例名称从全局对象获取实例。例如先点击上方按钮，再关闭它显示的消息。</p></div>
+  <pre class="prettyprint"><code>var myDisplay = $('#displayMessage').data('mzui.display');
+var visible = $.Display.all[myDisplay.options.name];
+if (visible) visible.hide();</code></pre>
   <p>更多使用例子参见 <strong class="text-link">JS > Display 玩法</strong> 章节。</p>
 </div>
 
@@ -74,17 +72,16 @@ myNamedDisplay.show();</code></pre>
     <div class="title"><strong>选项</strong></div>
   </div>
   <div class="box article">
-    <p>Display 选项可以使用 <code>data-*</code> 属性进行设定，如果使用 JavaScript 进行调用，<code>$().display()</code>、<code>$.Display()</code> 和 <code>display.show()</code> 方法均支持设定选项，新的选项会覆盖旧的选项。</p>
+    <p>Display 选项可以使用 <code>data-*</code> 属性进行设定，如果使用 JavaScript 进行调用，<code>$().display()</code>、<code>new $.Display()</code> 和 <code>display.show()</code> 方法均支持设定选项，新的选项会覆盖旧的选项。</p>
     <p>全部选项如下：</p>
 
     <h5 class="code">name</h5>
-    <p>用于指定当前 Display 实例所使用的名称，如果不设置此选项则会在创建每个 Display 实例时设置一个随机的名称。</p>
+    <p>用于指定当前 Display 实例所使用的名称，如果不设置此选项则会在创建每个 Display 实例时生成唯一名称。</p>
     <p>当需要通过 <code>$.Display.all[name]</code> 来获取 Display 实例时应该设置一个便于记忆且全局唯一的名称。</p>
 
     <h5 class="code">element</h5>
-    <p>触发器元素：有效的 CSS 选择器字符串，或者指定为回调函数来返回结果。</p>
-    <p>当使用 <code>[data-display]</code> 方式或者 <code>$().display()</code> 调用时，改参数会自动使用获取到的 Zepto 实例作为选项的值。当使用 <code>$.Display()</code> 方式调用时，可以忽略该选项，则不会绑定触发器事件。</p>
-    <p>当该值为回调函数时，该回调函数拥有一个参数 <code>options</code> 表示当前 Display 实例的 options，回调函数 this 引用指向当前 Display 实例。</p>
+    <p>与目标关联的触发元素，可用于定位弹层。</p>
+    <p>使用 <code>[data-display]</code> 或 <code>$().display()</code> 初始化时，插件会绑定所选元素。使用 <code>new $.Display(options)</code> 时，调用实例的 <code>show()</code> 方法显示目标。</p>
 
     <h5 class="code">selector</h5>
     <p>触发事件代理选择器，可省略，默认为 <code>null</code>。</p>
@@ -98,25 +95,23 @@ myNamedDisplay.show();</code></pre>
 
     <h5 class="code">target</h5>
     <p>要操作的目标：<code>'!new'</code>, <code>'!self'</code> 或者有效的 CSS 选择器字符串，或者指定为回调函数来返回结果。</p>
-    <p>当改选项被指定为 <code>'!new'</code>，会在页面中动态创建一个唯一的元素。</p>
-    <p>当该选项被指定为 <code>'!self'</code> 时，<code>element</code> 不可省略，目标会直接使用 <code>element</code> 选项值，这样就可以为某个元素自身更新内容。</p>
+    <p>当该选项被指定为 <code>'!new'</code>，会在页面中动态创建一个唯一的元素。</p>
+    <p>当该选项被指定为 <code>'!self'</code> 时，目标使用当前触发元素，这样就可以为某个元素自身更新内容。</p>
     <p>当该值为回调函数时，该回调函数拥有一个参数 <code>options</code> 表示当前 Display 实例的 options，回调函数 this 引用指向当前 Display 实例。</p>
 
     <h5 class="code">targetClass</h5>
     <p>当目标准备显示时追加到目标上的 CSS class 名称，可忽略。</p>
-    <p>每次显示时都会追加，隐藏时会移除。</p>
+    <p>显示时会根据本次选项重新应用这些类。</p>
 
     <h5 class="code">targetZIndex</h5>
     <p>是否重新设定目标样式中的 <code>z-index</code> 值，默认为空值，允许自动设定全局不断递增的用于层的值。设定此选项为一个整数来重置该值，如果指定为 <code>'none'</code> 则不进行设定。</p>
 
     <h5 class="code">container</h5>
-    <p>目标父元素：有效的 CSS 选择器字符串，或者指定为回调函数来返回结果。</p>
-    <p>当目标为动态创建时，会将动态创建的元素追加到该值对应的父元素中。一些指示目标显示状态的辅助类也会在该值对应的父元素上进行操作。</p>
-    <p>当该值为回调函数时，该回调函数拥有一个参数 <code>options</code> 表示当前 Display 实例的 options，回调函数 this 引用指向当前 Display 实例。</p>
+    <p>指定目标元素要追加到的容器，默认为 <code>body</code>。使用 <code>!new</code> 时，组件会在页面内创建专用图层。</p>
 
     <h5 class="code">trigger</h5>
     <p>触发事件名称，例如 <code>'click'</code> 或 <code>'mouseenter'</code>。触摸设备和非触摸设备默认均为 <code>'click'</code>，支持浏览器原生点击和键盘激活。</p>
-    <p>当 <code>element</code> 选项有效时，会自动绑定该事件来触发目标的显示或切换显示过程。</p>
+    <p>当实例绑定了触发元素时，会自动绑定该事件来触发目标的显示或切换显示过程。</p>
 
     <h5 class="code">triggerMethod</h5>
     <p>触发事件调用的方法：<code>'show'</code>(默认), <code>'hide'</code>, <code>'toggle'</code>。</p>
@@ -128,7 +123,7 @@ myNamedDisplay.show();</code></pre>
 
     <h5 class="code">scrollTop</h5>
     <p>是否滚动到目标顶部：<code>true</code>, <code>false</code>(默认)。</p>
-    <p>当目标可以滚动时，如果启用改选项，当目标内容显示之后会滚动到顶部。</p>
+    <p>当目标可以滚动时，如果启用该选项，当目标内容显示时会将容器滚动到顶部。</p>
 
     <h5 class="code">plugSkin</h5>
     <p>是否在更新内容之后初始化 skin.js 快捷绑定：<code>true</code>(默认), <code>false</code>。</p>
@@ -139,7 +134,7 @@ myNamedDisplay.show();</code></pre>
     <p>当目标内容更新之后会调用 <code>$('[data-display]').display();</code>。</p>
 
     <h5 class="code">targetDismiss</h5>
-    <p>是否点击目标自动隐藏：<code>true</code>(默认), <code>false</code>。</p>
+    <p>点击目标时是否自动隐藏。基础 Display 默认关闭，下拉菜单插件默认开启。</p>
     <p>当启用该选项后，目标显示后用户点击目标会隐藏目标。例如显示下拉菜单之后允许用户点击下拉菜单项目自动关闭下拉菜单。</p>
 
     <h5 class="code">content</h5>
@@ -158,22 +153,22 @@ myNamedDisplay.show();</code></pre>
     <h5 class="code">template</h5>
     <p>用来预处理内容的模板字符串或者回调函数。</p>
     <p>当该选项为字符串时，会调用 <code>$.format(template, content)</code> 来格式化内容，<code>$.format</code> 用法参考 <strong class="text-link">JS > Utils</strong>。</p>
-    <p>当该选项为回调函数时，回调函数 this 引用指向当前Display 实例，每次调用回调函数会依次传入以下两个参数：</p>
+    <p>当该选项为回调函数时，会依次传入以下两个参数：</p>
     <ul>
       <li><code>content</code>，准备用来更新目标对象的内容；</li>
       <li><code>options</code>，当前 Display 实例的 options。</li>
     </ul>
 
     <h5 class="code">remote</h5>
-    <p>用来表示远程内容的地址或使用一个对象来提供 Ajax 请求所使用的参数（参考 <a href="http://zeptojs.com/#$.ajax" target="_blank">Zepto.Ajax</a>）。</p>
+    <p>用来表示远程内容的地址或使用一个对象来提供 Ajax 请求所使用的参数（参考 <a href="https://api.jquery.com/jQuery.ajax/" target="_blank">jQuery.ajax</a>）。</p>
     <p>设置此选项会通过 Ajax 方式从远程获取内容再更新到目标。</p>
 
     <h5 class="code">remoteType</h5>
     <p>远程内容类型，可选值： <code>'html'</code>（默认），<code>'json'</code>。</p>
-    <p>一般会将远程内容视为字符串，如果将该值指定为 <code>'json'</code> 则会尝试将字符串转换为  对象。</p>
+    <p>一般会将远程内容视为字符串，如果将该值指定为 <code>'json'</code> 则会尝试解析 JSON 响应。</p>
 
     <h5 class="code">remoteError</h5>
-    <p>当从远程加载内容时（<code>remote</code> 或 <code>load</code> 选项可用）发生错误时会使用该选项来取代 <code>content</code> 选项。</p>
+    <p>当从远程加载内容时发生错误时会使用该选项来取代 <code>content</code> 选项。</p>
 
     <h5 class="code">loadingClass</h5>
     <p>用来指定 CSS class 的字符串，默认为 <code>'loading'</code>。</p>
@@ -182,14 +177,14 @@ myNamedDisplay.show();</code></pre>
     <h5 class="code">source</h5>
     <p>指定用来拷贝的 DOM 元素，允许以下值：</p>
     <ul>
-      <li>字符串，用来创建 Zepto 实例的 HTML 源码，例如 <code>'&lt;div&gt;I am content in source.&lt;/div&gt;'</code>；</li>
+      <li>字符串，用来创建 jQuery 对象的 HTML 源码，例如 <code>'&lt;div&gt;I am content in source.&lt;/div&gt;'</code>；</li>
       <li>有效的 CSS 选择器字符串，用来从 DOM 中选择用于拷贝的元素；</li>
-      <li>回调函数，该回调函数必须返回一个不为空的 Zepto 实例，回调函数拥有一个参数 <code>options</code> 表示当前 Display 实例的 options，回调函数 this 引用指向当前 Display 实例。</li>
+      <li>回调函数，该回调函数必须返回一个不为空的 jQuery 对象，回调函数拥有一个参数 <code>options</code> 表示当前 Display 实例的 options，回调函数 this 引用指向当前 Display 实例。</li>
     </ul>
 
     <h5 class="code">showInClass</h5>
     <p>当目标显示后添加到目标上的 CSS class，默认为 <code>'in'</code>。</p>
-    <p>该值会影响过渡动画及显示和隐藏效果，触发需要自定义过渡动画，否则不建议更改该值。</p>
+    <p>该值会影响过渡动画及显示和隐藏效果，可以用它匹配自定义的过渡样式。</p>
 
     <h5 class="code">showSingle</h5>
     <p>默认为 <code>false</code>，如果设置为 <code>true</code>，则当目标元素显示时，移除目标元素所有已经显示的兄弟目标元素上的由 <code>showInClass</code> 指定的类，并添加 <code>'hidden'</code> 类隐藏，此机制可以确保仅有一个目标元素显示。</p>
@@ -210,7 +205,7 @@ myNamedDisplay.show();</code></pre>
     <h5 class="code">backdrop</h5>
     <p>指定是否启用遮罩层及遮罩层的类型，允许使用以下值：</p>
     <ul>
-      <li><code>true</code>(默认) 或 <code>false</code>；</li>
+      <li><code>true</code> 或 <code>false</code>（基础 Display 默认关闭遮罩）；</li>
       <li><code>'fade'</code>，启用渐变效果的遮罩层；</li>
       <li><code>'clean'</code>，启用完全透明的遮罩层；</li>
       <li>自定义的 CSS class 值，会添加到遮罩层元素上。</li>
@@ -223,6 +218,7 @@ myNamedDisplay.show();</code></pre>
     <p>指定是否在显示目标之后自动隐藏，允许以下值：</p>
     <ul>
       <li><code>false</code>（默认），不自动隐藏；</li>
+      <li><code>true</code>，5 秒后自动隐藏；</li>
       <li>数值，用于指定等待的时间，单位为毫秒，例如指定为 <code>3000</code>，则会在目标显示 3 秒之后隐藏。</li>
     </ul>
 
@@ -231,7 +227,7 @@ myNamedDisplay.show();</code></pre>
 
     <h5 class="code">activeSingle</h5>
     <p>设定触发器及其兄弟元素是否仅允许出现一个元素拥有 <code>activeClass</code>：<code>true</code>(默认) 或 <code>false</code>。</p>
-    <p>如果启用改选项，则会在显示目标之前，移除触发器兄弟元素上的所有 <code>activeClass</code> 指定的 CSS class。</p>
+    <p>如果启用该选项，则会在显示目标之前，移除触发器兄弟元素上的所有 <code>activeClass</code> 指定的 CSS class。</p>
 
     <h5 class="code">displayAuto</h5>
     <p>指定是否在初始化之后立即显示目标：<code>true</code> 或 <code>false</code>(默认)。</p>
@@ -240,7 +236,7 @@ myNamedDisplay.show();</code></pre>
     <p>用于决定目标显示的位置，允许以下值：</p>
     <ul>
       <li><code>'top'</code>，在页面上方显示；</li>
-      <li><code>'bottom'</code>，在页面上方显示；</li>
+      <li><code>'bottom'</code>，在页面下方显示；</li>
       <li><code>'left'</code>，在页面左侧显示；</li>
       <li><code>'right'</code>，在页面右侧显示；</li>
       <li><code>'top-center'</code>，在页面上方显示，并且在水平方向上居中；</li>
@@ -294,7 +290,7 @@ myNamedDisplay.show();</code></pre>
     <h5 class="code">display</h5>
     <p>所使用的插件名称：<code>''</code>(默认), <code>'messager'</code>, <code>'dropdown'</code>, <code>'popover'</code>, <code>'modal'</code>, <code>'collapse'</code>。</p>
     <p>指定 Display 所使用的插件，如果为空，则不使用插件。</p>
-    <p>Display 插件相关用法参考 <strong class="text-link">JS > Display 插件</strong> 章节。</p>
+    <p>Display 插件相关用法参考 <strong class="text-link">JS > Display 玩法</strong> 章节。</p>
   </div>
 </div>
 
@@ -322,7 +318,7 @@ myNamedDisplay.show();</code></pre>
     </ul>
     <p>参数：</p>
     <ul>
-      <li><code>callback</code>，显示完成之后的回调函数。</li>
+      <li><code>callback</code>，隐藏完成之后的回调函数。</li>
     </ul>
     <p>如果目标是临时创建的，则会在隐藏之后从页面 DOM 中移除。</p>
     <h5>切换显示或隐藏目标</h5>
@@ -333,7 +329,7 @@ myNamedDisplay.show();</code></pre>
     </ul>
     <p>参数：</p>
     <ul>
-      <li><code>toggle</code>，当前使用的选项；</li>
+      <li><code>toggle</code>，传入 <code>true</code> 时隐藏，传入 <code>false</code> 时显示；</li>
       <li><code>options</code>，切换显示时使用的选项；</li>
       <li><code>callback</code>，切换显示或隐藏之后的回调函数。</li>
     </ul>
@@ -368,7 +364,7 @@ myNamedDisplay.show();</code></pre>
     </ul>
     <p>参数：</p>
     <ul>
-      <li><code>name</code>，实例名称，当次参数缺省时会自动使用上次已显示过目标实例；</li>
+      <li><code>name</code>，实例名称，当此参数缺省时会自动使用上次已显示过目标实例；</li>
       <li><code>callback</code>，在解除目标之后的回调函数。</li>
     </ul>
   </div>
@@ -380,9 +376,9 @@ myNamedDisplay.show();</code></pre>
     <p>点击触发器元素，会自动解除触发器元素在父级容器上对应的 Display 实例。</p>
     <p>如果需要在任意位置解除，需要为触发器 <code>[data-display-name]</code> 属性设定为需要解除的 Display 实例名称。</p>
   </div>
-  <pre class="prettyprint"><code>&lt;a data-dismiss=&quot;display&quot;&gt;&#x70b9;&#x6211;&#x5173;&#x95ed;&lt;/a&gt;</code></pre>
+  <pre class="prettyprint"><code>&lt;button type="button" data-dismiss="display"&gt;关闭&lt;/button&gt;</code></pre>
   <pre class="prettyprint"><code><span class="muted">// 指定需要解除的实例名称</span>
-&lt;a data-dismiss=&quot;display&quot; data-display-name=&quot;myDisplayName&quot;&gt;&#x70b9;&#x6211;&#x5173;&#x95ed;&lt;/a&gt;</code></pre>
+&lt;button type="button" data-dismiss="display" data-display-name="myDisplayName"&gt;关闭&lt;/button&gt;</code></pre>
 </div>
 
 <section class="section">
@@ -393,7 +389,7 @@ myNamedDisplay.show();</code></pre>
     <h5>可用事件</h5>
     <ul>
       <li><span class="code">show</span>：在显示目标之前时（此时没有执行过渡动画和加载远程内容）触发；</li>
-      <li><span class="code">shown</span>：在显示目标之后且过渡动画已执行完毕（此时远程内容可能还没加载完成）时</li>
+      <li><span class="code">shown</span>：在显示过渡结束后触发，此时远程内容可能仍在加载。</li>
       <li><span class="code">hide</span>：在隐藏目标之前时（此时没有执行过渡动画）触发；</li>
       <li><span class="code">hidden</span>：在隐藏目标之后且过渡动画已执行完毕时触发；</li>
       <li><span class="code">loaded</span>：在远程内容加载完毕之后触发；</li>
@@ -403,7 +399,9 @@ myNamedDisplay.show();</code></pre>
     <p>回调函数拥有一个参数 <code>options</code> 表示当前 Display 实例的 options，回调函数 this 引用指向当前 Display 实例。</p>
   </div>
   <pre class="prettyprint"><code><span class="muted">// 在选项中指定回调函数来监听 show 事件</span>
-$('#test').display({
+$('#showDisplayMessage').display({
+    display: 'messager',
+    content: 'Hello',
     show: function(options) {
         <span class="muted">// 即将显示目标</span>
         <span class="muted">// return false; // 在此处返回 false 则取消显示目标</span>
@@ -411,10 +409,10 @@ $('#test').display({
 });</code></pre>
   <div class="box article">
     <h5>使用 <span class="code">$().on(eventName, function)</span> 绑定事件</h5>
-    <p>事件绑定回调函数拥有一个参数 <code>options</code> 表示当前 Display 实例的 options，回调函数 this 引用指向当前 Display 实例。</p>
+    <p>jQuery 事件处理函数先收到 <code>event</code>，再收到本次显示的 <code>options</code>。<code>this</code> 指向绑定事件的 DOM 元素。</p>
   </div>
-  <pre class="prettyprint"><code><span class="muted">// 使用 Zepto 的 $().on() 方法来绑定事件</span>
-$('#test').on('show', function(options) {
+  <pre class="prettyprint"><code><span class="muted">// 在触发按钮上绑定 show 事件</span>
+$('#displayMessage').on('show', function(event, options) {
     <span class="muted">// 即将显示目标</span>
     <span class="muted">// return false; // 在此处返回 false 则取消显示目标</span>
 });</code></pre>
@@ -456,7 +454,7 @@ $('#testMessager').messager();</code></pre>
   <pre class="prettyprint"><code><span class="muted">// $().display({display: 'plugName'}) 形式调用</span>
 $('#testMessager').display({display: 'messager'});</code></pre>
   <pre class="prettyprint"><code><span class="muted">// new $.Display({display: 'plugName'}) 形式调用</span>
-new $.Display({display: 'messager'}).show();</code></pre>
+new $.Display({display: 'messager', content: '保存成功'}).show();</code></pre>
 
   <div class="box article">
     <h5>添加插件</h5>
@@ -470,7 +468,7 @@ new $.Display({display: 'messager'}).show();</code></pre>
     <p>参数：</p>
     <ul>
       <li><code>name</code>，设置插件名称；</li>
-      <li><code>function</code>，该插件使用选项预处理函数，改函数包括一个参数 <code>options</code>，<code>this</code> 引用指向当前 Display 实例，该函数需要重新返回处理过的 <code>options</code>；</li>
+      <li><code>function</code>，该插件使用选项预处理函数，该函数接收一个参数 <code>options</code>，<code>this</code> 引用指向当前 Display 实例，该函数需要重新返回处理过的 <code>options</code>；</li>
       <li><code>fnName</code>，设定要绑定到 <code>$.fn</code> 上的方法名称，如果不设定此参数，则直接使用 <code>name</code> 作为方法名称，如果将此参数设定为 <code>false</code>，则不在 <code>$.fn</code> 绑定快捷方法；</li>
       <li><code>plugs</code>，一个对象，每一个键名指定一个插件名称，其值对应为选项预处理函数，这样就可以一次性添加多个插件。</li>
     </ul>
@@ -490,5 +488,5 @@ new $.Display({display: 'messager'}).show();</code></pre>
     </ul>
     <p>在插件的预处理函数中，先获取已有插件的预处理函数对选项进行预处理，这样可以实现对已有插件的继承。</p>
   </div>
-  <pre class="prettyprint"><code>var messagerFlugFunc = $.Display.plugs('messager');</code></pre>
+  <pre class="prettyprint"><code>var messagerPlugin = $.Display.plugs('messager');</code></pre>
 </div>
