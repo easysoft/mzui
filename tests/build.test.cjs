@@ -104,6 +104,23 @@ test('default builds refresh root doc assets while explicit CLI and API output s
   await fs.writeFile(path.join(fixture,'doc/js/doc.js'),'stale JS');
   const run=(...args)=>spawnSync(process.execPath,['scripts/build.mjs','all',...args],{cwd:fixture,encoding:'utf8'});
   let result=run();assert.equal(result.status,0,result.stdout+result.stderr);
+  await t.test('the default classic script and installer register the same public jQuery surface', async () => {
+    const {JSDOM} = require('jsdom');
+    const script = await fs.readFile(path.join(fixture, 'dist/js/mzui.js'), 'utf8');
+    const {install} = require(path.join(fixture, 'dist/cjs/jquery.cjs'));
+    function registeredNames(register) {
+      const {window} = new JSDOM('', {runScripts: 'outside-only'});
+      try {
+        const jquery = require('jquery')(window);
+        register(window, jquery);
+        return {plugins: Object.keys(jquery.fn).sort(), statics: Object.keys(jquery).sort()};
+      } finally {
+        window.close();
+      }
+    }
+    assert.deepEqual(registeredNames((window, jquery) => install(jquery)),
+      registeredNames(window => window.eval(script)));
+  });
   const names=['css/doc.css','css/doc.min.css','js/doc.js','js/doc.min.js','js/doc.min.js.map'];
   const expected=await Promise.all(names.map(name=>fs.readFile(path.join(fixture,'doc',name))));
   assert.match(expected[0].toString(),/MZUI/);
