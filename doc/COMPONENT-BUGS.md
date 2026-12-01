@@ -31,3 +31,17 @@
 - `$.Color.isColor('#___')` 返回 `true`，`new $.Color('#___').hexStr()` 得到无效的 `#NaNNaNNaN`。预期校验拒绝非法十六进制字符。
 - `$.Color.isColor(' #abc ')` 同样返回 `true`，构造时却抛出 `Wrong hex string!`。预期通过校验的颜色可以构造。
 - 定位：`src/js/color.js` 的 `hexReg` 使用包含下划线的字符范围 `A-f`。`isColor` 和 `hexToRgb` 对首尾空格的处理也不同。
+
+### 固定布局表格的长文本覆盖相邻列
+
+- 在 Chromium 中加载当前构建的 CSS，查看以下 240px 宽的表格。
+  ```html
+  <table class="table table-fixed" style="width: 240px">
+    <tbody><tr>
+      <td>一段超过列宽的长名称内容如果没有裁切就会与第二列重叠</td>
+      <td>成功</td>
+    </tr></tbody>
+  </table>
+  ```
+- 预期长名称在首列边界裁切，实际覆盖第二列文字。首格宽 120px，内容宽 374px，计算出的 `overflow` 为 `visible`。
+- 定位：`src/less/table.less` 在表格上设置 `overflow: hidden`，而单元格从行继承 `overflow`。可先在单元格内用带 `.text-ellipsis` 的块级元素包裹长文本。
