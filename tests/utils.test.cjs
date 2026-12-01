@@ -59,3 +59,15 @@ for (const version of [3, 4]) test(`format matches complete numeric indices with
     assert.equal(format(template, ...values), expected);
     assert.equal(format(template, values), expected);
 });
+
+for (const version of [3, 4]) test(`format inserts dollar signs literally with jQuery ${version}`, t => {
+    const format = loadFormat(t, version);
+    const value = "$& / $$5 / $1 / $` / $'";
+    assert.equal(format('<{0}> {0}', value), '<' + value + '> ' + value);
+    assert.equal(format('Cost: {price}', {price: value}), 'Cost: ' + value);
+    assert.equal(format('{0}:{1}', '{1}', '$&'), '$&:$&');
+    assert.equal(format('A{x}', {x(match, capture, offset, input) {
+        assert.deepEqual([match, capture, offset, input], ['{x}', '{x}', 1, 'A{x}']);
+        return '$&';
+    }}), 'A$&');
+});

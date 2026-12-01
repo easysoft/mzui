@@ -77,23 +77,27 @@ window.CoreLib = window['jQuery'] || window['Zepto'];
         return format;
     };
 
+    function replaceFormatValue(str, key, value) {
+        var reg = new RegExp("(\\{" + key + "\\})", "g");
+        if(typeof value === 'function') return str.replace(reg, value);
+        var text = `${value}`;
+        return str.replace(reg, function() { return text; });
+    }
+
     $.format = function(str, args) {
         if(str instanceof Date) return $.formatDate(str, args);
 
         if(arguments.length > 1) {
-            var reg;
             if(arguments.length == 2 && typeof(args) == "object") {
                 for(var key in args) {
                     if(args[key] !== undefined) {
-                        reg = new RegExp("(\\{" + key + "\\})", "g");
-                        str = str.replace(reg, args[key]);
+                        str = replaceFormatValue(str, key, args[key]);
                     }
                 }
             } else {
                 for(var i = 1; i < arguments.length; i++) {
                     if(arguments[i] !== undefined) {
-                        reg = new RegExp("(\\{" + (i - 1) + "\\})", "g");
-                        str = str.replace(reg, arguments[i]);
+                        str = replaceFormatValue(str, i - 1, arguments[i]);
                     }
                 }
             }
