@@ -18,26 +18,28 @@
 
 ### 原生模块
 
-在支持 npm 包导入的构建工具中：
+在页面中放置触发按钮和弹窗。点击“查看营业时间”打开弹窗，点击“关闭”或按 Esc 返回页面。
+
+```html
+<button id="open-hours" class="btn primary" type="button">查看营业时间</button>
+<dialog id="hours" aria-labelledby="hours-title">
+  <div class="heading">
+    <strong id="hours-title" class="title">营业时间</strong>
+    <button class="btn" type="button" data-mzui-dismiss aria-label="关闭弹窗">关闭</button>
+  </div>
+  <p class="content box">周一至周五，09:00 至 18:00。</p>
+</dialog>
+```
+
+使用支持 npm 包导入的构建工具，在上述元素挂载后初始化。
 
 ```js
 import 'mzui/css';
 import {Modal} from 'mzui/modal';
 
-const dialog = new Modal(document.querySelector('#profile'));
-document.querySelector('#open-profile').addEventListener('click', () => dialog.show());
+const dialog = new Modal(document.querySelector('#hours'));
+document.querySelector('#open-hours').addEventListener('click', () => dialog.show());
 // 页面卸载时调用 dialog.destroy()。
-```
-
-```html
-<button id="open-profile" class="btn primary" type="button">编辑资料</button>
-<dialog id="profile" aria-labelledby="profile-title">
-  <div class="heading">
-    <strong id="profile-title" class="title">编辑资料</strong>
-    <button class="btn" type="button" data-mzui-dismiss aria-label="关闭弹窗">关闭</button>
-  </div>
-  <div class="content box">表单或应用内容</div>
-</dialog>
 ```
 
 原生入口导出 `Modal`、`Toast`、`AjaxForm`、`ScrollObserver`，提供 ESM、CommonJS 和 TypeScript 声明。导入时不读取 DOM，实例化放在页面挂载后；所有组件都提供 `destroy()`。原生弹窗使用 `<dialog>`，原生表单使用 Fetch 和 FormData，没有自动重试和隐式 HTML 插入。详见 [原生 API](doc/NATIVE.md)。
@@ -51,8 +53,10 @@ import $ from 'jquery';
 import {install} from 'mzui/jquery';
 import 'mzui/css/full';
 install($);
-$('form').ajaxform({timeout: 30000});
+$('#profileForm').ajaxform({timeout: 30000});
 ```
+
+这里按 ID 启用异步提交。包含配套表单、取消按钮和本地接口的示例见[表单迁移示例](doc/MIGRATION.md#ajax-form)。
 
 或者在传统页面依次加载：
 
