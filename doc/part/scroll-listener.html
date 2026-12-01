@@ -93,13 +93,23 @@ $('#scrollDiv').on('listenScroll', function(event, isInScroll, scrollDirection, 
 </div>
 
 <script>
-$(function() {
+(function() {
     var $label = $('#listenScrollClassLabel'),
-        $test  = $('#scrollDiv');
-    $test.listenScroll({
-        listenScroll: function() {
-            $label.text($test.attr('class'));
-        }
+        $test = $('#scrollDiv'),
+        $navigation = $('#headNav, #navs');
+
+    function showClasses() {
+        $label.text($test.attr('class') || '');
+    }
+
+    $test.on('listenScroll.scrollDemo', showClasses).listenScroll();
+    showClasses();
+
+    $navigation.on('show.scrollDemo', function leaveExample() {
+        $navigation.off('show.scrollDemo', leaveExample);
+        $test.off('listenScroll.scrollDemo', showClasses);
+        var listener = $test.data('mzui.scrollListener');
+        if (listener && typeof listener.destroy === 'function') listener.destroy();
     });
-});
+})();
 </script>
