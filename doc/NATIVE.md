@@ -40,18 +40,24 @@ document.querySelector('#open-details').addEventListener('click', () => modal.sh
 
 ## Toast
 
-```js
-const toast = new Toast(document.querySelector('#notifications'), {
-  duration: 5000,          // 毫秒，0 表示保持
-  closeLabel: '关闭通知'   // 默认英文，可由应用本地化
-});
-const message = toast.show('资料已保存', {type: 'success'});
-message.dismiss();
-toast.clear();
-toast.destroy();
+```html
+<button class="btn" id="preview-notice" type="button">预览通知</button>
+<div id="notifications"></div>
 ```
 
-每条消息有独立定时器和关闭按钮；销毁移除生成的 live region。`type` 可选 gray、primary、success、warning、danger、info，默认 gray。只接受文本，不解析 HTML。容器位置和堆叠上下文由应用设置；若消息属于弹窗，容器应放在该弹窗内，以免原生 top layer 把外部消息盖住。
+```js
+const toast = new Toast(document.querySelector('#notifications'), {
+  duration: 5000,
+  closeLabel: '关闭通知'
+});
+document.querySelector('#preview-notice').addEventListener('click', () => {
+  toast.show('通知预览', {type: 'info'});
+});
+```
+
+每次点击显示一条通知，五秒后自动消失，也可单独关闭。将 `duration` 设为 `0` 可以保持通知。需要程序控制时，`show()` 返回的句柄提供 `dismiss()`，`toast.clear()` 则移除该实例的全部通知。销毁时会一并移除消息播报区域。
+
+`type` 可选 gray、primary、success、warning、danger、info，默认 gray。消息以纯文本呈现。容器位置和堆叠上下文由应用设置。若消息属于弹窗，应把容器放在该弹窗内，以免原生顶层覆盖外部消息。
 
 ## AjaxForm
 
