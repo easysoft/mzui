@@ -1,22 +1,22 @@
 <section class="section">
   <div class="heading"><div class="title"><strong>综合示例</strong></div></div>
-  <form class="box">
-    <div class="control has-label-left has-icon-right">
+  <form class="box" method="post">
+    <p class="space-sm">下列控件可直接试填。密码一栏演示校验失败时的外观。</p>
+    <div class="control has-label-left">
       <input id="username" aria-describedby="username-help" autocomplete="username" name="username" type="text" class="input" placeholder="用户名">
       <label for="username"><i class="icon-user" aria-hidden="true"></i><span class="sr-only">用户名</span></label>
-      <i class="icon icon-check"></i>
-      <p id="username-help" class="help-text">此用户名可用。</p>
+      <p id="username-help" class="help-text">填写购买人使用的用户名。</p>
     </div>
 
     <div class="control">
-      <label for="email">电子邮件</label>
-      <input id="email" aria-describedby="email-help" autocomplete="email" name="email" type="email" class="input" placeholder="example@email.com">
-      <p id="email-help" class="help-text text-important">暂不支持 Gmail 邮箱。</p>
+      <label for="email">收件邮箱</label>
+      <input id="email" name="email" class="input" type="email" autocomplete="email" aria-describedby="email-help">
+      <p id="email-help" class="help-text">用于接收订单确认邮件。</p>
     </div>
 
     <div class="control has-error">
       <label for="password">密码</label>
-      <input id="password" aria-invalid="true" aria-describedby="password-help" autocomplete="new-password" name="password" type="password" class="input" placeholder="">
+      <input id="password" aria-invalid="true" aria-describedby="password-help" autocomplete="new-password" name="password" type="password" class="input" minlength="6">
       <p id="password-help" class="help-text">密码太短，请使用不少于 6 个字符。</p>
     </div>
 
@@ -33,7 +33,6 @@
       <input id="province" name="province" type="text" class="input" required autocomplete="address-level1" placeholder="(必填)">
       <label for="city" class="sr-only">城市</label>
       <input id="city" name="city" type="text" class="input" autocomplete="address-level2" placeholder="城市(选填)">
-      <button type="button" class="btn primary"><i class="icon-location-arrow"></i>&nbsp; 自动定位</button>
     </div>
 
     <div class="control has-success">
@@ -43,7 +42,7 @@
 
     <div class="control has-success">
       <label for="desc">描述</label>
-      <textarea class="textarea" name="desc" id="desc" rows="3">我要做什么...</textarea>
+      <textarea class="textarea" name="desc" id="desc" rows="3" placeholder="填写送货要求"></textarea>
     </div>
 
     <div class="control has-warning">
@@ -58,7 +57,7 @@
     </div>
 
     <div class="control has-warning">
-      <label for="gifts">选择两个礼物</label>
+      <label for="gifts">选择礼物（可多选）</label>
       <div class="select multiple">
         <select name="gifts" id="gifts" multiple="">
           <option value="apple">苹果</option>
@@ -91,8 +90,17 @@
       </div>
     </fieldset>
     <div class="control">
-      <button type="button" class="btn primary">提交</button> &nbsp; 
-      <button type="button" class="btn">取消</button>
+      <button type="reset" class="btn">重置示例</button>
     </div>
   </form>
+</section>
+
+<section class="section">
+  <div class="heading"><div class="title"><strong>带填写提示的输入框</strong></div></div>
+  <div class="box"><p>收件邮箱使用 <code>type="email"</code>。<code>for</code> 将标签关联到输入框，<code>aria-describedby</code> 将填写提示关联到同一输入框。</p></div>
+  <pre><code>&lt;div class="control"&gt;
+  &lt;label for="email"&gt;收件邮箱&lt;/label&gt;
+  &lt;input id="email" name="email" class="input" type="email" autocomplete="email" aria-describedby="email-help"&gt;
+  &lt;p id="email-help" class="help-text"&gt;用于接收订单确认邮件。&lt;/p&gt;
+&lt;/div&gt;</code></pre>
 </section>
