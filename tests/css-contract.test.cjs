@@ -92,6 +92,18 @@ test.describe('standard edition CSS', () => {
     css = (await less.render(lessImports(standard.sources.less), {math: 'always'})).css;
   });
 
+  test('fixed tables clip each cell unless its row or cell opts out', t => {
+    const {JSDOM} = require('jsdom');
+    const {window} = new JSDOM(`<style>${css}</style><table class="table table-fixed" style="width:240px">
+      <tr><th>A long column heading</th><td>A long cell value</td></tr>
+      <tr class="no-table-fixed"><th>Unclipped heading</th><td>Unclipped value</td></tr>
+      <tr><td class="no-table-fixed">Unclipped value</td><td>Clipped neighbor</td></tr>
+    </table>`);
+    t.after(() => window.close());
+    const cells = [...window.document.querySelectorAll('th, td')].map(cell => window.getComputedStyle(cell));
+    assert.deepEqual(cells.map(style => style.overflow), ['hidden', 'hidden', 'visible', 'visible', 'visible', 'hidden']);
+    assert.ok(cells.every(style => style.whiteSpace === 'nowrap'));
+  });
   test('semantic text and solid foregrounds meet normal-text contrast in both themes', () => {
     const light = declarations(css, ':root');
     const dark = declarations(css, '[data-mzui-theme="dark"]');

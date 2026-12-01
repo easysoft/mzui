@@ -50,6 +50,7 @@
   ```
 - 预期长名称在首列边界裁切，实际覆盖第二列文字。首格宽 120px，内容宽 374px，计算出的 `overflow` 为 `visible`。
 - 定位：`src/less/table.less` 在表格上设置 `overflow: hidden`，而单元格从行继承 `overflow`。可先在单元格内用带 `.text-ellipsis` 的块级元素包裹长文本。
+- 已修复。固定布局的单元格直接裁切溢出内容，行或单元格上的 `.no-table-fixed` 仍可放开裁切。`tests/css-contract.test.cjs` 覆盖这三种情况。Chromium 复测同一张 240px 表格，首列在 120px 边界裁切，第二列的“成功”完整可见。
 
 ### 浅色轮廓按钮悬停时文字与背景同色
 

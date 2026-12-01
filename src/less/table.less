@@ -80,9 +80,11 @@
   overflow: hidden;
 
   th, td {
-    overflow: inherit;
+    overflow: hidden;
     white-space: nowrap;
   }
 
-  .no-table-fixed {overflow: visible;}
+  .no-table-fixed,
+  tr.no-table-fixed > th,
+  tr.no-table-fixed > td {overflow: visible;}
 }
