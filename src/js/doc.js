@@ -61,6 +61,20 @@ $(function() {
         }
     });
 
+    $('body').on('click', 'a[data-example-page]', function(event) {
+        var href = this.href;
+        var $page = $navs.children('a').filter(function() { return this.href === href; });
+        if (!$page.length || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        var navigate = function() { $page.trigger('click').focus(); };
+        var $panel = $(this).closest('.display-layer .display');
+        if ($panel.length) {
+            var display = $.Display.all[$panel.attr('data-display-name')];
+            display.$.one('hidden', navigate);
+            display.hide();
+        } else navigate();
+    });
+
     $('#tocBtn').display({
         triggerMethod: 'toggle',
         target: '#tocModal',

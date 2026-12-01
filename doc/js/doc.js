@@ -1,8 +1,4 @@
-/*!
- * MZUI: doc - v1.0.1 - 2021-04-27
- * Copyright (c) 2021 cnezsoft.com; Licensed MIT
- */
-
+/*! MZUI v1.0.1 | Copyright cnezsoft.com | MIT License */
 /* ========================================================================
  * MZUI: doc.js
  * https://github.com/easysoft/mzui
@@ -66,6 +62,20 @@ $(function() {
         }
     });
 
+    $('body').on('click', 'a[data-example-page]', function(event) {
+        var href = this.href;
+        var $page = $navs.children('a').filter(function() { return this.href === href; });
+        if (!$page.length || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        var navigate = function() { $page.trigger('click').focus(); };
+        var $panel = $(this).closest('.display-layer .display');
+        if ($panel.length) {
+            var display = $.Display.all[$panel.attr('data-display-name')];
+            display.$.one('hidden', navigate);
+            display.hide();
+        } else navigate();
+    });
+
     $('#tocBtn').display({
         triggerMethod: 'toggle',
         target: '#tocModal',
@@ -110,6 +120,7 @@ $(function() {
     }
 });
 
+;
 /*! Apache License 2.0 https://github.com/google/code-prettify*/
 !function(){var q=null;window.PR_SHOULD_USE_CONTINUATION=!0;
 (function(){function S(a){function d(e){var b=e.charCodeAt(0);if(b!==92)return b;var a=e.charAt(1);return(b=r[a])?b:"0"<=a&&a<="7"?parseInt(e.substring(1),8):a==="u"||a==="x"?parseInt(e.substring(2),16):e.charCodeAt(1)}function g(e){if(e<32)return(e<16?"\\x0":"\\x")+e.toString(16);e=String.fromCharCode(e);return e==="\\"||e==="-"||e==="]"||e==="^"?"\\"+e:e}function b(e){var b=e.substring(1,e.length-1).match(/\\u[\dA-Fa-f]{4}|\\x[\dA-Fa-f]{2}|\\[0-3][0-7]{0,2}|\\[0-7]{1,2}|\\[\S\s]|[^\\]/g),e=[],a=
