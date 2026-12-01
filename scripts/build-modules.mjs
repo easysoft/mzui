@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {root} from './build-manifest.mjs';
+import {root, pkg} from './build-manifest.mjs';
 import {build,transform} from 'esbuild';
 
 export async function buildModules(outdir){
@@ -20,7 +20,24 @@ export async function buildModules(outdir){
   }
  }
  await nativeModules({entryPoints:entries,outdir:path.join(outdir,'esm'),format:'esm',bundle:false,outExtension:{'.js':'.mjs'}});
- await nativeModules({entryPoints:entries.filter(f=>!f.endsWith('/events.mjs')),outdir:path.join(outdir,'cjs'),format:'cjs',bundle:true,platform:'neutral',outExtension:{'.js':'.cjs'}});
+ // A CJS root import and a component import must load the same constructor.
+ const publicFiles = new Set(Object.values(pkg.exports).map(entry => entry.require));
+ const cjsEntries = entries.filter(file => publicFiles.has('./dist/cjs/' + path.basename(file, '.mjs') + '.cjs'));
+ const publicSources = new Set(cjsEntries);
+ const linkPublicEntries = {
+  name: 'mzui-cjs-entries',
+  setup(build) {
+   build.onResolve({filter: /^\.\.?\/.+\.mjs$/}, args => {
+    if (publicSources.has(path.resolve(args.resolveDir, args.path))) {
+     return {path: args.path.replace(/\.mjs$/, '.cjs'), external: true};
+    }
+   });
+  }
+ };
+ await nativeModules({
+  entryPoints: cjsEntries, outdir: path.join(outdir, 'cjs'), format: 'cjs', bundle: true,
+  platform: 'neutral', outExtension: {'.js': '.cjs'}, plugins: [linkPublicEntries]
+ });
  const modules=['utils','color','skin','scroll-listener','display','display.plugs','ajax.form'];
  const source=(await Promise.all(modules.map(f=>fs.readFile(path.join(root,'src/js',f+'.js'),'utf8')))).join('\n;\n').replace("window.CoreLib = window['jQuery'] || window['Zepto'];",'');
  const installer=`export function install($) {\nif (!$ || !$.fn) throw new TypeError('Pass a jQuery instance to install().');\nif ($.fn.display && $.fn.display.Constructor && $.fn.display.Constructor.NAME === 'mzui.display') return $;\nvar window=$('<div>')[0].ownerDocument.defaultView, document=window.document, CoreLib=$, jQuery=$;\n${source}\nreturn $;\n}\nexport default install;\n`;

@@ -54,10 +54,17 @@ test('standard build is reproducible, includes dependencies and keeps output iso
   const names=['css/mzui.css','css/mzui.min.css','js/mzui.js','js/mzui.min.js','js/mzui.min.js.map','lib/jquery/jquery.min.js','fonts/zenicon.woff'];
   for(const name of ['core','icons','animations'])names.push(`css/mzui.${name}.css`,`css/mzui.${name}.min.css`);
   const native=(await fs.readdir(path.join(root,'src/native'))).filter(name=>name.endsWith('.mjs'));
-  for(const format of ['esm','cjs']) {
-    const extension=format==='esm'?'mjs':'cjs';
-    for(const name of [...native.filter(name=>format==='esm'||name!=='events.mjs').map(name=>name.slice(0,-4)),'jquery']) {
-      names.push(`${format}/${name}.${extension}`,`${format}/${name}.${extension}.map`);
+  const cjsEntries = Object.values(require('../package.json').exports)
+    .filter(entry => typeof entry.require === 'string')
+    .map(entry => path.basename(entry.require));
+  for (const [format, files] of [['esm', [...native, 'jquery.mjs']], ['cjs', [...cjsEntries, 'jquery.cjs']]]) {
+    for (const file of files) names.push(`${format}/${file}`, `${format}/${file}.map`);
+  }
+  const cjsRoot = require(path.join(first, 'cjs/index.cjs'));
+  for (const file of cjsEntries.filter(file => file !== 'index.cjs')) {
+    const component = require(path.join(first, 'cjs', file));
+    for (const [name, constructor] of Object.entries(component)) {
+      assert.equal(cjsRoot[name], constructor, `CJS root and ${file} must share ${name}`);
     }
   }
   const before=await Promise.all(names.map(n=>fs.readFile(path.join(first,n))));
