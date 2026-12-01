@@ -48,7 +48,7 @@
 <div class="section focus-item">
   <div class="heading"><div class="title"><strong>背景着色</strong></div></div>
   <div class="box">
-    <p>背景着色会更改元素的背景色和具备对比鲜明的文本颜色。</p>
+    <p>背景着色类同时设置背景和文字颜色。</p>
   </div>
   <div class="container">
     <div class="row tiles">
@@ -96,7 +96,7 @@
     </div>
   </div>
   <div class="box">
-    <p>为元素应用 <code>.clean</code> 会充重置背景色为透明。</p>
+    <p>为元素应用 <code>.clean</code> 会将背景色设为透明。</p>
   </div>
   <div class="box">
     <p>为元素应用 <strong class="code highlight">.highlight</strong> 来启用荧光笔高亮背景。</p>
@@ -169,7 +169,7 @@
         <div class="cell"><div class="tile long-shadow important">.important</div></div>
       </div>
       <div class="row tiles">
-        <div class="cell"><div class="tile green">.green</div></div>
+        <div class="cell"><div class="tile long-shadow green">.green</div></div>
         <div class="cell"><div class="tile long-shadow red">.red</div></div>
         <div class="cell"><div class="tile long-shadow yellow">.yellow</div></div>
         <div class="cell"><div class="tile long-shadow blue">.blue</div></div>
@@ -230,9 +230,9 @@
     </div>
     <hr class="space">
     <h5>禁用：<code>.disabled</code> &amp; <code>[disabled]</code></h5>
-    <p>为元素应用禁用外观，元素（即便是文本框、按钮或链接）将不再响应鼠标事件，包括外观变化和 JavaScript 事件。</p>
-    <a class='btn disabled'><i class="icon-star"></i>&nbsp; .disabled</a>
-    <a class='btn disabled primary'><i class="icon-star"></i>&nbsp; .disabled</a>
+    <p><code>.disabled</code> 提供禁用外观并阻止指针命中。需要禁用表单控件时，请设置原生 <code>disabled</code> 属性，让该控件退出键盘操作和表单提交。</p>
+    <button class="btn primary" type="button" disabled>已提交</button>
+    <pre class="prettyprint"><code>&lt;button class="btn primary" type="button" disabled&gt;已提交&lt;/button&gt;</code></pre>
     <hr class="space">
     <h5>弱化：<code>.muted</code></h5>
     <p>降低元素的透明度。</p>
@@ -277,7 +277,7 @@
     </div>
   </div>
   <div class="box">
-    <p>为 <code>.outline</code> 元素添加 `.hover-solid` 类，可以实现鼠标悬停或着触摸时填充背景的效果。</p>
+    <p>在实色轮廓上添加 <code>.hover-solid</code>，指针悬停时会填充背景。例如 <code>class="primary outline hover-solid"</code>。</p>
     <div class="container has-padding">
         <div class="row tiles">
           <div class="cell cell-lg"><div class="tile primary outline hover-solid">.primary.outline</div></div>
@@ -289,19 +289,6 @@
           <div class="cell cell-lg"><div class="tile important outline hover-solid">.important.outline</div></div>
           <div class="cell cell-lg"><div class="tile dark outline hover-solid">.dark.outline</div></div>
           <div class="cell cell-lg"><div class="tile inverse outline hover-solid">.inverse.outline</div></div>
-        </div>
-      </div>
-      <div class="container inverse has-padding">
-        <div class="row tiles">
-          <div class="cell cell-lg"><div class="tile primary-pale outline hover-solid">.primary-pale.outline</div></div>
-          <div class="cell cell-lg"><div class="tile green-pale outline hover-solid">.green-pale.outline</div></div>
-          <div class="cell cell-lg"><div class="tile red-pale outline hover-solid">.red-pale.outline</div></div>
-          <div class="cell cell-lg"><div class="tile yellow-pale outline hover-solid">.yellow-pale.outline</div></div>
-          <div class="cell cell-lg"><div class="tile blue-pale outline hover-solid">.blue-pale.outline</div></div>
-          <div class="cell cell-lg"><div class="tile purple-pale outline hover-solid">.purple-pale.outline</div></div>
-          <div class="cell cell-lg"><div class="tile brown-pale outline hover-solid">.brown-pale.outline</div></div>
-          <div class="cell cell-lg"><div class="tile gray outline hover-solid">.gray.outline</div></div>
-          <div class="cell cell-lg"><div class="tile white outline hover-solid">.white.outline</div></div>
         </div>
       </div>
   </div>
@@ -344,7 +331,7 @@
     </div>
   </div>
   <div class="box article">
-    <a id="focusItemBtn" class="btn primary outline">提示当前页面使用的容器</a>
+    <button type="button" id="focusItemBtn" class="btn primary outline">提示当前页面使用的容器</button>
   </div>
 </div>
 
@@ -475,7 +462,7 @@
       </tr>
       <tr>
         <td><code>.has-padding-xl</code></td>
-        <td>为元素四个方向应用超超大的内边距</td>
+        <td>为元素四个方向应用更大的内边距</td>
       </tr>
       <tr>
         <td><code>.has-padding-v</code></td>
@@ -496,8 +483,8 @@
   <div class="box article">
     <p>为元素应用加载指示器，并隐藏内部内容。</p>
     <p><code>.loading-light</code> 应用在浅色背景元素上，同时 <code>.loading</code> 不可省略。</p>
-    <a class="btn can-loading loading-light loading-btn">点我加载</a>
-    <a class="btn primary can-loading loading-btn">点我加载</a>
+    <button type="button" class="btn loading-light loading-btn" aria-pressed="false">切换加载状态</button>
+    <button type="button" class="btn primary loading-btn" aria-pressed="false">切换加载状态</button>
   </div>
 </div>
 
@@ -597,31 +584,30 @@
 <div class="section focus-item">
   <div class="heading"><div class="title"><strong>综合应用</strong></div></div>
   <div class="box">
-    <p>除背景着色和文本着色外观类仅能同时存在一个，其他所有外观选项都可以搭配使用来获得更加复杂的外观效果。</p>
+    <p>根据用途组合不同的外观类。例如，下方提示使用浅色背景、圆角和一级阴影。</p>
     <hr class="space">
-    <div class='box danger rounded shadow-1'>
-      <p class="lead">Hello world!</p>
-      <p>这是使用 .box.danger.rounded.shadow 来实现浮现的消息框外观。</p>
-    </div>
+    <div class="box warning-pale rounded shadow-1">草稿将在关闭页面后保留。</div>
+    <pre class="prettyprint"><code>&lt;div class="box warning-pale rounded shadow-1"&gt;草稿将在关闭页面后保留。&lt;/div&gt;</code></pre>
   </div>
 </div>
 
 
 <script>
 $(function() {
-  $('#focusItemBtn').on($.TapName, function(e) {
+  $('#focusItemBtn').on('click', function(e) {
       var focusClass = 'show-focus-item',
           $body = $('body').toggleClass(focusClass);
       if($body.hasClass(focusClass)) {
-          $(document).one($.TapName, function() {
+          $(document).one('click', function() {
               $body.removeClass(focusClass);
           });
       }
       e.stopPropagation();
   });
 
-  $('.loading-btn').click(function() {
-    $(this).toggleClass('loading');
+  $('.loading-btn').on('click', function() {
+    var loading = $(this).toggleClass('loading').hasClass('loading');
+    $(this).attr('aria-pressed', String(loading));
   });
 });
 </script>
