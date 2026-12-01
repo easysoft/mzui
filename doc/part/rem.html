@@ -1,31 +1,19 @@
-<style>
-.control-group {display: flex; align-items: stretch}
-.control-group > .btn {flex: none}
-.control-group > .input {flex: auto}
-.number-range-control {width: 7rem}
-.number-range-control > .btn {border-color: #ccc!important}
-.number-range-control > .btn:first-child {border-right: none}
-.number-range-control > .btn:last-child {border-left: none}
-.number-range-control > .btn + .input {text-align: center}
-</style>
 <div class="section">
   <div class="heading">
     <div class="title"><strong>REM</strong></div>
   </div>
   <div class="article box">
     <p><code>&lt;html&gt;</code> 标签上的字体大小设置为 <strong class='text-important'>20px</strong>（<code>&lt;body&gt;</code> 上的字体大小默认为 <code>0.7rem</code>，即 <code>14px</code>）。</p>
-    <p>其他所有尺寸及字体单位为 <strong class='text-important'>rem</strong>。根据需要可以将 px 单位除以 20 换算为 rem 单位。例如设置一个盒模型宽度为 340px，换算为 rem 则为：17rem。</p>
+    <p>以 rem 表示的尺寸由根字号决定。默认根字号下，将像素值除以 20 即可换算为 rem。例如 340px 对应 17rem。</p>
     <div class="box gray space-sm">
-      默认情况下：<strong class="code">1rem = 20px</strong>
+      默认换算关系为 <strong class="code">1rem = 20px</strong>
     </div>
-    <p>统一使用 rem 作为单位，可以通过更改 <code>&lt;html&gt;</code> 标签上的字体大小来整体放大和缩小UI。</p>
+    <p>更改 <code>&lt;html&gt;</code> 的字号时，使用 rem 的尺寸会按比例缩放。</p>
     <hr class="space">
-    <p>试一试：</p>
-    <div class="control-group number-range-control">
-      <button class="btn" type="btn"><i class="icon-minus"></i></button>
-      <input type="number" class="input" value="20"> 
-      <button class="btn btn-plus" type="btn"><i class="icon-plus"></i></button>
-    </div>
+    <label for="remWidth">预览宽度</label>
+    <input id="remWidth" type="range" min="1" max="8" step="0.5" value="5">
+    <output id="remSize" for="remWidth">5rem = 100px</output>
+    <div id="remBar" class="primary rounded" style="width: 5rem; height: 1rem"></div>
     <hr class="space">
     <p>参考资料：</p>
     <ul>
@@ -39,23 +27,15 @@
 </div>
 
 <script>
-$(function()
-{
-    $('.number-range-control > .input').val($('html').css('font-size').replace('px', '')).on('change', function() {
-       var value = parseInt($(this).val());
-       if(value !== NaN && value > 0) $('html').css('font-size', value + 'px');
-    });
-    $('.number-range-control > .btn').on($.TapName, function() {
-        var $btn = $(this);
-
-        var $group = $btn.parent();
-        var options = $.extend({max: 9999, min: 1}, $group.data());
-        var $input = $group.find('input');
-        var value = parseInt($input.val()) || 20;
-        value += $btn.hasClass('btn-plus') ? 1 : -1;
-        value = Math.min(options.max, Math.max(options.min, value));
-        $input.val(value);
-        $('html').css('font-size', value + 'px');
-    });
+$(function() {
+    var $width = $('#remWidth');
+    var rootSize = parseFloat($('html').css('font-size'));
+    function updatePreview() {
+        var rem = $width.val();
+        $('#remBar').css('width', rem + 'rem');
+        $('#remSize').text(rem + 'rem = ' + rem * rootSize + 'px');
+    }
+    $width.on('input', updatePreview);
+    updatePreview();
 });
 </script>
