@@ -10,9 +10,14 @@
   <pre><code><strong class="code">.block</strong>            {display: block!important;}
 <strong class="code">.inline</strong>           {display: inline!important;}
 <strong class="code">.inline-block</strong>     {display: inline-block!important;}
-<strong class="code">.hidden</strong>           {display: hidden!important;}
-<strong class="code">.hide-empty</strong>:empty {display: hidden!important;}
+<strong class="code">.hidden</strong>           {display: none!important;}
+<strong class="code">.hide-empty</strong>:empty {display: none!important;}
 <strong class="code">.invisible</strong>        {visibility: hidden;}</code></pre>
+  <div class="box article">
+    <p>可用 <code>.hide-empty</code> 预留表单提示。标签中没有内容时不占空间，写入提示文字后自动显示。<code>.invisible</code> 则保留元素的布局空间。</p>
+  </div>
+  <pre class="prettyprint"><code>&lt;p class="hide-empty text-danger" role="status"&gt;&lt;/p&gt;</code></pre>
+</div>
 
 <div class="section">
   <div class="heading"><div class="title"><strong>液态化</strong></div></div>
