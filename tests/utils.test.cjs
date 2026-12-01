@@ -42,3 +42,20 @@ test('classic Zepto builds recognize Zepto collections', t => {
     assert.equal(window.Zepto.is$(window.Zepto('p')), true);
     assert.equal(window.Zepto.is$(window.document.querySelector('p')), false);
 });
+
+function loadFormat(t, version) {
+    const {window} = new JSDOM('', {runScripts: 'outside-only'});
+    t.after(() => window.close());
+    window.jQuery = version === 4 ? require('jquery4/factory').jQueryFactory(window) : require('jquery')(window);
+    window.eval(fs.readFileSync('src/js/utils.js', 'utf8'));
+    return window.jQuery.format;
+}
+
+for (const version of [3, 4]) test(`format matches complete numeric indices with jQuery ${version}`, t => {
+    const format = loadFormat(t, version);
+    const values = Array.from({length: 12}, (_, i) => 'v' + i);
+    const template = '{0} {1} {10} {11} {10} {12}';
+    const expected = 'v0 v1 v10 v11 v10 {12}';
+    assert.equal(format(template, ...values), expected);
+    assert.equal(format(template, values), expected);
+});

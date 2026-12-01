@@ -85,14 +85,14 @@ window.CoreLib = window['jQuery'] || window['Zepto'];
             if(arguments.length == 2 && typeof(args) == "object") {
                 for(var key in args) {
                     if(args[key] !== undefined) {
-                        reg = new RegExp("({" + key + "})", "g");
+                        reg = new RegExp("(\\{" + key + "\\})", "g");
                         str = str.replace(reg, args[key]);
                     }
                 }
             } else {
                 for(var i = 1; i < arguments.length; i++) {
                     if(arguments[i] !== undefined) {
-                        reg = new RegExp("({[" + (i - 1) + "]})", "g");
+                        reg = new RegExp("(\\{" + (i - 1) + "\\})", "g");
                         str = str.replace(reg, arguments[i]);
                     }
                 }
