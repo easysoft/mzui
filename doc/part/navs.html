@@ -1,43 +1,45 @@
 <div class="section">
   <div class="heading">
-    <div class="title"><strong>基本用法</strong></div>
+    <div class="title"><strong id="nav-basic">基本用法</strong></div>
   </div>
   <div class="box">
-    <p class="space-sm">在 <code>.nav</code> 直接包含 <code>a</code> 或 <code>.btn</code> 作为导航条目即可。</p>
-    <p class="space-sm">导航的选中项目标记为 <code>.active</code>。</p>
+    <p class="space-sm">在 <code>.nav</code> 中直接放置带 <code>href</code> 的链接，可跳转到页面或章节。操作按钮可使用 <code>&lt;button type="button"&gt;</code>。</p>
+    <p class="space-sm">用 <code>.active</code> 标记当前条目，用 <code>aria-current</code> 描述当前位置。</p>
     <p class="space-sm">当导航的水平方向无法显示完所有导航条目时，则允许在水平滚动浏览所有导航条目。</p>
     <div class="box outline">
       <nav class="nav">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
-        <a>需求</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
+        <a href="#nav-justified">自适应</a>
       </nav>
     </div>
     <pre>
-<code>&lt;nav class=&quot;nav&quot;&gt;
-  &lt;a&gt;&lt;i class=&quot;icon-home&quot;&gt;&lt;/i&gt;&lt;/a&gt;
-  &lt;a&gt;&#x4ea7;&#x54c1;&lt;/a&gt;
-  ...
+<code>&lt;nav class="nav"&gt;
+  &lt;a href="index.html" aria-label="文档首页"&gt;&lt;i class="icon-home" aria-hidden="true"&gt;&lt;/i&gt;&lt;/a&gt;
+  &lt;a href="#nav-basic" class="active" aria-current="location"&gt;基础&lt;/a&gt;
+  &lt;a href="#nav-fixed"&gt;固定&lt;/a&gt;
+  &lt;a href="#nav-secondary"&gt;次要&lt;/a&gt;
+  &lt;a href="#nav-justified"&gt;自适应&lt;/a&gt;
 &lt;/nav&gt;</code></pre>
   </div>
 </div>
 
 <div class="section">
   <div class="heading">
-    <div class="title"><strong>固定导航</strong></div>
+    <div class="title"><strong id="nav-fixed">固定导航</strong></div>
   </div>
   <div class="box">
     <p>导航作为应用全局导航条，通常需要固定在页面顶部或底部。在 <code>&lt;body&gt;</code> 或 <code>.page</code> 上使用辅助类 <code>.with-nav-top</code> 或 <code>.with-nav-bottom</code>，并在 <code>.nav</code> 上使用辅助类 <code>.affix.dock-top</code> 或 <code>.affix.dock-bottom</code>。</p>
   </div>
-  <pre class="prettyprint"><code><span class="muted">// &#x56fa;&#x5b9a;&#x5728;&#x9876;&#x90e8;</span>
+  <pre class="prettyprint"><code><span class="muted">&lt;!-- &#x56fa;&#x5b9a;&#x5728;&#x9876;&#x90e8; --&gt;</span>
 &lt;body class=&quot;<em>with-nav-top</em>&quot;&gt;
   &lt;nav class=&quot;<em>nav affix dock-top</em>&quot;&gt;
     ...
   &lt;/nav&gt;
 &lt;/body&gt;</code></pre>
-  <pre class="prettyprint"><code><span class="muted">// 固定在底部</span>
+  <pre class="prettyprint"><code><span class="muted">&lt;!-- 固定在底部 --&gt;</span>
 &lt;body class=&quot;<em>with-nav-bottom</em>&quot;&gt;
   &lt;nav class=&quot;<em>nav affix dock-bottom</em>&quot;&gt;
     ...
@@ -46,7 +48,7 @@
   <div class="box">
     <p>在同一个页面可以同时将两个应用导航条分别固定顶部和底部。</p>
   </div>
-  <pre class="prettyprint"><code><span class="muted">// 固定在顶部和底部</span>
+  <pre class="prettyprint"><code><span class="muted">&lt;!-- 固定在顶部和底部 --&gt;</span>
 &lt;body class=&quot;<em>with-nav-top with-nav-bottom</em>&quot;&gt;
   &lt;nav class=&quot;<em>nav affix dock-top</em>&quot;&gt;
     ...
@@ -57,9 +59,9 @@
   &lt;/nav&gt;
 &lt;/body&gt;</code></pre>
   <div class="box">
-    <p>当应用导航条固定时，可以为 <code>.nav.affix</code> 使用 <code>.dock-auto</code> 来让固定的应用导航条响应页面滚动事件并在合适的时候自动隐藏和显示。</p>
+    <p>加载经典滚动监听插件后，窗口滚动会更新 <code>&lt;body&gt;</code> 的滚动状态。为固定导航添加 <code>.dock-auto</code>，即可在向下滚动时收起、向上滚动时显示。</p>
   </div>
-  <pre class="prettyprint"><code><span class="muted">// 固定在顶部和底部并自动显示或隐藏</span>
+  <pre class="prettyprint"><code><span class="muted">&lt;!-- 固定在顶部和底部并自动显示或隐藏 --&gt;</span>
 &lt;body class=&quot;with-nav-top with-nav-bottom&quot;&gt;
   &lt;nav class=&quot;nav affix dock-top <em>dock-auto</em>&quot;&gt;
     ...
@@ -80,31 +82,31 @@
     <p class="space-sm"><code>.nav.primary</code></p>
     <div class="box outline space">
       <nav class="nav primary">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
-        <a>需求</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
+        <a href="#nav-justified">自适应</a>
       </nav>
     </div>
     <p class="space-sm"><code>.nav.gray</code></p>
     <div class="box outline space">
       <nav class="nav gray">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
-        <a>需求</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
+        <a href="#nav-justified">自适应</a>
       </nav>
     </div>
     <p class="space-sm"><code>.nav.dark</code></p>
     <div class="box outline space">
       <nav class="nav dark">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
-        <a>需求</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
+        <a href="#nav-justified">自适应</a>
       </nav>
     </div>
   </div>
@@ -112,34 +114,34 @@
 
 <div class="section">
   <div class="heading">
-    <div class="title"><strong>次要导航</strong></div>
+    <div class="title"><strong id="nav-secondary">次要导航</strong></div>
   </div>
   <div class="box">
     <p class="space-sm">使用 <code>.nav-secondary</code>，为一个着色后的导航应用次要导航外观。</p>
     <div class="box outline space">
       <nav class="nav primary nav-secondary space">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
-        <a>需求</a>
-        <a>测试</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
+        <a href="#nav-justified">自适应</a>
+        <a href="#nav-sizes">大小</a>
       </nav>
       <nav class="nav dark nav-secondary space">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
-        <a>需求</a>
-        <a>测试</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
+        <a href="#nav-justified">自适应</a>
+        <a href="#nav-sizes">大小</a>
       </nav>
       <nav class="nav primary-pale nav-secondary space">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
-        <a>需求</a>
-        <a>测试</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
+        <a href="#nav-justified">自适应</a>
+        <a href="#nav-sizes">大小</a>
       </nav>
     </div>
   </div>
@@ -147,30 +149,30 @@
 
 <div class="section">
   <div class="heading">
-    <div class="title"><strong>自适应</strong></div>
+    <div class="title"><strong id="nav-justified">自适应</strong></div>
   </div>
   <div class="box">
     <p class="space-sm">使用 <code>.justified</code>，让导航为项目自动分配空间。</p>
     <div class="box outline space">
       <nav class="nav primary justified">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
       </nav>
       <hr class="space">
       <nav class="nav gray justified">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
       </nav>
       <hr class="space">
       <nav class="nav dark justified">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
       </nav>
     </div>
   </div>
@@ -184,36 +186,36 @@
     <p class="space-sm">使用 <code>.outline</code>，为一个着色后的导航应用轮廓外观。</p>
     <div class="box outline space">
       <nav class="nav primary outline justified space">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
-        <a>需求</a>
-        <a>测试</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
+        <a href="#nav-justified">自适应</a>
+        <a href="#nav-sizes">大小</a>
       </nav>
       <nav class="nav dark outline justified space">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
-        <a>需求</a>
-        <a>测试</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
+        <a href="#nav-justified">自适应</a>
+        <a href="#nav-sizes">大小</a>
       </nav>
       <nav class="nav red outline rounded justified space">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
-        <a>需求</a>
-        <a>测试</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
+        <a href="#nav-justified">自适应</a>
+        <a href="#nav-sizes">大小</a>
       </nav>
       <nav class="nav success outline circle justified space">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
-        <a>需求</a>
-        <a>测试</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
+        <a href="#nav-justified">自适应</a>
+        <a href="#nav-sizes">大小</a>
       </nav>
     </div>
   </div>
@@ -221,29 +223,29 @@
 
 <div class="section">
   <div class="heading">
-    <div class="title"><strong>大小</strong></div>
+    <div class="title"><strong id="nav-sizes">大小</strong></div>
   </div>
   <div class="box">
     <p class="space-sm">使用 <code>.nav-lg</code>，使得导航更高。</p>
     <div class="box outline space">
       <nav class="nav nav-lg primary justified space">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
-        <a>需求</a>
-        <a>测试</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
+        <a href="#nav-justified">自适应</a>
+        <a href="#nav-sizes">大小</a>
       </nav>
     </div>
-    <p class="space-sm">使用 <code>.nav-sm</code>，使得导航更高。</p>
+    <p class="space-sm">使用 <code>.nav-sm</code>，使导航条目更紧凑。</p>
     <div class="box outline space">
       <nav class="nav nav-sm primary justified space">
-        <a><i class="icon-home"></i></a>
-        <a class="active">产品</a>
-        <a>项目</a>
-        <a>任务</a>
-        <a>需求</a>
-        <a>测试</a>
+        <a href="index.html" aria-label="文档首页"><i class="icon-home" aria-hidden="true"></i></a>
+        <a href="#nav-basic" class="active" aria-current="location">基础</a>
+        <a href="#nav-fixed">固定</a>
+        <a href="#nav-secondary">次要</a>
+        <a href="#nav-justified">自适应</a>
+        <a href="#nav-sizes">大小</a>
       </nav>
     </div>
   </div>
