@@ -1,7 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {root} from './build.mjs';
+import {root} from './build-manifest.mjs';
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.woff':'font/woff'};
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url,'http://localhost');
