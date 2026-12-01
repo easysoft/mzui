@@ -364,6 +364,97 @@
         return options;
     };
 
+    function placeTarget($target, $element, $layer, placement, arrow) {
+        var suggestAnimate = '', suggestArrow = '';
+        if(placement) {
+            if($.isStr(placement) && placement[0] == '{') {
+                placement = JSON.parse(placement);
+            }
+            if($.isPlainObject(placement)) {
+                $target.css(placement);
+            } else if(placement === 'overlay') {
+                var bounding = $element[0].getBoundingClientRect();
+                $target.css({position: 'absolute', left: bounding.left, top: bounding.top, width: bounding.width, height: bounding.height});
+            } else if(placement.indexOf('beside') === 0) {
+                $target.css({position: 'fixed'});
+                placement = placement.split('-');
+                var $win = $(window);
+                var beside = placement[1] || 'auto',
+                    floatSide = placement[2] || 'center',
+                    bounding = $element[0].getBoundingClientRect(),
+                    width = $target.width(),
+                    height = $target.height(),
+                    wWidth = $win.width(),
+                    wHeight = $win.height(),
+                    floatStart = floatSide === 'start',
+                    floatEnd = floatSide === 'end',
+                    top, left;
+                var eTop = bounding.top,
+                    eLeft = bounding.left,
+                    eWidth = bounding.width,
+                    eHeight = bounding.height;
+
+                if(beside === 'auto') {
+                    if(eTop + eHeight + height <= wHeight) {
+                        beside = 'bottom';
+                    } else if(height <= eTop) {
+                        beside = 'top';
+                    } else if(eLeft + eWidth + width <= wWidth) {
+                        beside = 'right';
+                    } else if(width <= eLeft) {
+                        beside = 'left';
+                    } else beside = 'bottom';
+                }
+
+                var bestLeft = floatStart ? eLeft : (floatEnd ? (eLeft + eWidth) : (eLeft + eWidth/2 - width/2)),
+                    bestTop = floatStart ? eTop : (floatEnd ? (eTop + eHeight) : (eTop + eHeight/2 - height/2));
+
+                if(beside === 'bottom') {
+                    top = eTop + eHeight;
+                    left = bestLeft;
+                } else if(beside === 'top') {
+                    top = eTop - height;
+                    left = bestLeft;
+                } else if(beside === 'right') {
+                    top = bestTop;
+                    left = eLeft + eWidth;
+                } else {
+                    top = bestTop;
+                    left = eLeft - width;
+                }
+
+                $target.css({
+                    top: Math.max(0, Math.min(top, wHeight - height)),
+                    left: Math.max(0, Math.min(left, wWidth - width))
+                });
+
+                suggestArrow = inverseSide[beside];
+                suggestAnimate = 'fade scale-from-' + suggestArrow;
+            } else {
+                placement = placement.split('-');
+                var justify = placement[0],
+                    align = placement[1],
+                    layerCss = {};
+                if(justify == 'top' || justify == 'bottom' || justify == 'left' || justify == 'right') {
+                    layerCss.justifyContent = 'flex-' + ((justify === 'top' || justify == 'left') ? 'start' : 'end');
+                    layerCss.flexDirection = (justify == 'top' || justify == 'bottom') ? 'column' : 'row';
+                    layerCss.alignItems = align ? (align == 'center' ? 'center' : (align == 'left' ? 'flex-start' : 'flex-end')) : 'stretch';
+                }
+
+                if($layer) $layer.css(layerCss);
+                suggestArrow = inverseSide[justify];
+                suggestAnimate = 'from-' + justify;
+            }
+        }
+
+        if(arrow) {
+            var arrowClass = 'display-arrow arrow-' + suggestArrow;
+            if($.isStr(arrow)) arrowClass += ' ' + arrow;
+            $target.addClass(arrowClass);
+        }
+        return suggestAnimate;
+    }
+
     Display.prototype.show = function(extraOptions, callback) {
         if(typeof extraOptions === 'function') {
             callback = extraOptions;
@@ -389,8 +480,6 @@
             element        = options.element,
             placement      = options.placement,
             $layer         = options.layer,
-            suggestAnimate = '',
-            suggestArrow   = '',
             displayName    = options.name,
             arrow          = options.arrow,
             backdrop       = options.backdrop,
@@ -445,95 +534,7 @@
 
         that.update($target, options, function(isRemoteContent) {
             if(options.scrollTop) $(options.container).scrollTop(0);
-            placement = $.calValue(placement, that, options);
-            if(placement) {
-                if($.isStr(placement) && placement[0] == '{') {
-                    placement = JSON.parse(placement);
-                }
-                var $body = $('body');
-                if($.isPlainObject(placement)) {
-                    $target.css(placement);
-                } else if(placement === 'overlay') {
-                    var bounding = $element[0].getBoundingClientRect();
-                    $target.css({position: 'absolute', left: bounding.left, top: bounding.top, width: bounding.width, height: bounding.height});
-                } else if(placement.indexOf('beside') === 0) {
-                    $target.css({position: 'fixed'});
-                    placement = placement.split('-');
-                    var $win = $(window);
-                    var beside = placement[1] || 'auto',
-                        floatSide = placement[2] || 'center',
-                        bounding = $element[0].getBoundingClientRect(),
-                        width = $target.width(),
-                        height = $target.height(),
-                        wWidth = $win.width(),
-                        wHeight = $win.height(),
-                        floatStart = floatSide === 'start',
-                        floatEnd = floatSide === 'end',
-                        top, left;
-                    var eTop = bounding.top,
-                        eLeft = bounding.left,
-                        eWidth = bounding.width,
-                        eHeight = bounding.height;
-
-                    if(beside === 'auto') {
-                        if(eTop + eHeight + height <= wHeight) {
-                            beside = 'bottom';
-                        } else if(height <= eTop) {
-                            beside = 'top';
-                        } else if(eLeft + eWidth + width <= wWidth) {
-                            beside = 'right';
-                        } else if(width <= eLeft) {
-                            beside = 'left';
-                        } else beside = 'bottom'
-                    }
-
-                    var bestLeft = floatStart ? eLeft : (floatEnd ? (eLeft + eWidth) : (eLeft + eWidth/2 - width/2)),
-                        bestTop = floatStart ? eTop : (floatEnd ? (eTop + eHeight) : (eTop + eHeight/2 - height/2));
-
-                    if(beside === 'bottom') {
-                        top = eTop + eHeight;
-                        left = bestLeft;
-                    } else if(beside === 'top') {
-                        top = eTop - height;
-                        left = bestLeft;
-                    } else if(beside === 'right') {
-                        top = bestTop;
-                        left = eLeft + eWidth;
-                    } else {
-                        top = bestTop;
-                        left = eLeft - width;
-                    }
-
-                    $target.css({
-                        top: Math.max(0, Math.min(top, wHeight - height)),
-                        left: Math.max(0, Math.min(left, wWidth - width))
-                    });
-
-                    suggestArrow = inverseSide[beside];
-                    suggestAnimate = 'fade scale-from-' + suggestArrow;
-                } else {
-                    placement = placement.split('-');
-                    var justify = placement[0],
-                        align = placement[1],
-                        layerCss = {};
-                    if(justify == 'top' || justify == 'bottom' || justify == 'left' || justify == 'right') {
-                        layerCss.justifyContent = 'flex-' + ((justify === 'top' || justify == 'left') ? 'start' : 'end');
-                        layerCss.flexDirection = (justify == 'top' || justify == 'bottom') ? 'column' : 'row';
-                        layerCss.alignItems = align ? (align == 'center' ? 'center' : (align == 'left' ? 'flex-start' : 'flex-end')) : 'stretch';
-                    }
-
-                    if($layer) $layer.css(layerCss);
-                    suggestAnimate = justify;
-                    suggestArrow = inverseSide[suggestAnimate];
-                    suggestAnimate = 'from-' + suggestAnimate;
-                }
-            }
-
-            if(arrow) {
-                var arrowClass = 'display-arrow arrow-' + suggestArrow;
-                if($.isStr(arrow)) arrowClass += ' ' + arrow;
-                $target.addClass(arrowClass);
-            }
+            var suggestAnimate = placeTarget($target, $element, $layer, $.calValue(placement, that, options), arrow);
 
             var afterShow = function() {
                 if(that.destroyed || that.last !== options) return;

@@ -58,6 +58,66 @@ function panel($, extra = {}) {
     return new $.Display(Object.assign({target: '#panel', animate: false, duration: 0, plugSkin: false, plugDisplay: false}, extra));
 }
 
+test('beside placement uses the anchor and viewport once and preserves side, alignment and clamping', async t => {
+    const {window, $} = await setup(t, '<button id="anchor">Open</button><div id="panel"></div>');
+    const anchor = $('#anchor')[0], target = $('#panel')[0];
+    const display = panel($, {element: anchor, animate: true, arrow: 'accent'});
+    let rect, size, reads;
+    anchor.getBoundingClientRect = () => { reads.push('anchor'); return rect; };
+    for (const [axis, viewport] of [['width', 300], ['height', 200]]) {
+        t.mock.method($.fn, axis, function() {
+            assert.ok(this[0] === window || this[0] === target);
+            reads.push((this[0] === window ? 'viewport-' : 'target-') + axis);
+            return this[0] === window ? viewport : size[axis];
+        });
+    }
+    // Every anchor is 40 × 20. End alignment starts at the anchor's far edge.
+    for (const [placement, x, y, width, height, expectedLeft, expectedTop, arrow] of [
+        ['beside', 50, 30, 100, 60, 20, 50, 'top'],
+        ['beside', 50, 150, 100, 60, 20, 90, 'bottom'],
+        ['beside', 30, 90, 100, 100, 70, 50, 'left'],
+        ['beside-auto-end', 220, 90, 100, 100, 120, 100, 'right'],
+        ['beside', 70, 70, 260, 160, 0, 40, 'top'],
+        ['beside-bottom-start', 50, 30, 100, 60, 50, 50, 'top'],
+        ['beside-top-end', 50, 80, 100, 60, 90, 20, 'bottom']
+    ]) {
+        rect = {left: x, top: y, width: 40, height: 20};
+        size = {width, height};
+        reads = [];
+        display.show({placement});
+        assert.deepEqual(reads, ['anchor', 'target-width', 'target-height', 'viewport-width', 'viewport-height']);
+        assert.deepEqual([target.style.position, target.style.left, target.style.top], ['fixed', expectedLeft + 'px', expectedTop + 'px']);
+        for (const name of ['accent', 'display-arrow', 'arrow-' + arrow, 'enter-fade', 'scale-from-' + arrow]) {
+            assert.ok(target.classList.contains(name), placement + ': ' + name);
+        }
+    }
+    display.destroy();
+});
+
+test('overlay, custom and layer placement preserve their distinct CSS and animation contracts', async t => {
+    const {$} = await setup(t, '<button id="anchor">Open</button><div id="panel"></div>');
+    const anchor = $('#anchor')[0], target = $('#panel')[0];
+    const display = panel($, {element: anchor});
+    const bounds = t.mock.method(anchor, 'getBoundingClientRect', () => ({left: 7, top: 13, width: 85, height: 24}));
+    display.show({placement: 'overlay'});
+    assert.deepEqual([target.style.position, target.style.left, target.style.top, target.style.width, target.style.height],
+        ['absolute', '7px', '13px', '85px', '24px']);
+    display.show({placement: '{"top":27}'});
+    assert.equal(target.style.top, '27px');
+    display.show({placement(options) {
+        assert.equal(this, display);
+        assert.equal(options.$target[0], target);
+        return {left: 35};
+    }});
+    assert.equal(target.style.left, '35px');
+    display.show({target: '!new', placement: 'bottom-left', animate: 'fade suggest', arrow: true});
+    const layer = display.last.layer[0], placed = display.last.$target[0];
+    assert.deepEqual([layer.style.justifyContent, layer.style.flexDirection, layer.style.alignItems], ['flex-end', 'column', 'flex-start']);
+    for (const name of ['display-arrow', 'arrow-top', 'fade', 'from-bottom']) assert.ok(placed.classList.contains(name), name);
+    assert.equal(bounds.mock.callCount(), 1);
+    display.destroy();
+});
+
 test('new message receives its full auto-hide duration', async t => {
     const {window, $} = await setup(t);
     const time = clock(window);
