@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const {pathToFileURL} = require('node:url');
 const {JSDOM} = require('jsdom');
 
 const root = path.resolve(__dirname, '..');
@@ -72,4 +73,35 @@ for (const version of [3, 4]) test(`documented scroll callbacks receive the stat
         $('#scrollDiv').listenScroll('destroy');
         $(window).listenScroll('destroy');
     }
+});
+
+test('Ajax Form example shows success, then a field error that clears after editing', async t => {
+    const html = fs.readFileSync(path.join(root, 'doc/part/ajax-form.html'), 'utf8');
+    // Resolve the demo's relative actions against the same root as the documentation host.
+    const dom = new JSDOM(html, {url: pathToFileURL(path.join(root, 'index.html')).href, runScripts: 'outside-only'});
+    t.after(() => dom.window.close());
+    const {window} = dom;
+    const $ = window.$ = window.jQuery = require('jquery4/factory').jQueryFactory(window);
+    for (const name of ['utils', 'display', 'display.plugs', 'ajax.form']) {
+        window.eval(fs.readFileSync(path.join(root, `src/js/${name}.js`), 'utf8'));
+    }
+    window.eval(window.document.querySelector('script').textContent);
+    await new Promise(resolve => $(resolve));
+
+    const form = window.document.querySelector('form');
+    const field = form.querySelector('select');
+    const [success, failure] = form.querySelectorAll('button[type="submit"]');
+    async function submit(button) {
+        const complete = new Promise(resolve => $(form).one('onComplete', resolve));
+        button.click();
+        await complete;
+    }
+    field.selectedIndex = 0;
+    await submit(success);
+    assert.ok($('.messager.success .title').text().trim());
+    await submit(failure);
+    assert.ok($(field).closest('.control').find('.control-message').text().trim());
+    field.selectedIndex = 1;
+    field.dispatchEvent(new window.Event('change', {bubbles: true}));
+    assert.equal(form.querySelector('.control-message'), null);
 });
