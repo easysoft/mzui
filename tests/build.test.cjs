@@ -55,8 +55,7 @@ test('default builds refresh root doc assets while explicit CLI and API output s
   const fixture=await fs.mkdtemp(path.join(os.tmpdir(),'mzui-doc-build-test-'));
   t.after(()=>fs.rm(fixture,{recursive:true,force:true}));
   for(const name of ['src','assets','package.json','mzui.json'])await fs.cp(path.join(root,name),path.join(fixture,name),{recursive:true});
-  await fs.mkdir(path.join(fixture,'scripts'));
-  for(const name of ['build.mjs','build-modules.mjs'])await fs.copyFile(path.join(root,'scripts',name),path.join(fixture,'scripts',name));
+  await fs.cp(path.join(root,'scripts'), path.join(fixture,'scripts'), {recursive:true});
   await fs.symlink(path.join(root,'node_modules'),path.join(fixture,'node_modules'),'dir');
   await fs.mkdir(path.join(fixture,'doc/css'),{recursive:true});
   await fs.mkdir(path.join(fixture,'doc/js'),{recursive:true});

@@ -1,13 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
-import less from 'less';
-import postcss from 'postcss';
-import autoprefixer from 'autoprefixer';
+import {root} from './build-manifest.mjs';
 import {build,transform} from 'esbuild';
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 
-export async function buildModules(outdir,config,pkg){
+export async function buildModules(outdir){
  const entries=(await fs.readdir(path.join(root,'src/native'))).filter(f=>f.endsWith('.mjs')).map(f=>path.join(root,'src/native',f));
  async function nativeModules(options){
   const result=await build({absWorkingDir:root,target:'es2018',sourcemap:true,sourceRoot:'mzui:///',write:false,...options});
@@ -33,24 +29,5 @@ export async function buildModules(outdir,config,pkg){
   const file=path.join(outdir,format,format==='esm'?'jquery.mjs':'jquery.cjs');
   await fs.writeFile(file,result.code);await fs.writeFile(file+'.map',result.map);
  }
- const settings=['colorset','variables','mixins'];
- const standard=config.builds.standard.includes;
- // Resolve source shorthands and mixed modules through the same manifest as classic builds.
- const {resolveSources}=await import('./build.mjs');
- const selected=resolveSources(config,standard.filter(name=>!['icons','animations'].includes(name))).less;
- const imports=selected.map(f=>`@import ${JSON.stringify(path.join(root,f))};`).join('\n');
- const references=`@import ${JSON.stringify(path.join(root,'src/less/animations.base.less'))};\n@import (reference) ${JSON.stringify(path.join(root,'src/less/animations.less'))};\n@import (reference) ${JSON.stringify(path.join(root,'src/less/icons/icons.variables.less'))};\n`;
- const checkbox=`.checkbox>input+label:after{content:'✓';font-family:system-ui,sans-serif;font-weight:700;}`;
- async function css(name,input){
-  const compiled=await less.render(input,{filename:path.join(root,'src/less/mzui.less'),math:'always'});
-  const result=await postcss([autoprefixer({overrideBrowserslist:pkg.browserslist})]).process(compiled.css,{from:undefined});
-  await fs.writeFile(path.join(outdir,'css',name+'.css'),result.css);
-  const min=await transform(result.css,{loader:'css',minify:true,target:['safari15.4','chrome108','firefox101']});
-  await fs.writeFile(path.join(outdir,'css',name+'.min.css'),min.code);
- }
- await css('mzui.core',references+imports+'\n'+checkbox);
- const base=settings.map(n=>`@import (reference) ${JSON.stringify(path.join(root,'src/less',n+'.less'))};`).join('\n');
- await css('mzui.animations',base+`\n@import ${JSON.stringify(path.join(root,'src/less/animations.less'))};`);
- await css('mzui.icons',base+`\n@import ${JSON.stringify(path.join(root,'src/less/icons/icons.variables.less'))};\n@import ${JSON.stringify(path.join(root,'src/less/icons.less'))};`);
- console.log('Built native modules, jQuery adapter and optional CSS');
+ console.log('Built native modules and jQuery adapter');
 }

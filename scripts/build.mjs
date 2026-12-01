@@ -1,60 +1,13 @@
 import fs from 'node:fs/promises';
-import {existsSync,readFileSync} from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath,pathToFileURL} from 'node:url';
-import less from 'less';
-import postcss from 'postcss';
-import autoprefixer from 'autoprefixer';
+import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
+import {root, pkg, list, loadConfig, resolveSources} from './build-manifest.mjs';
+import {lessImports, writeCss, buildModuleStyles} from './build-css.mjs';
+import {buildModules} from './build-modules.mjs';
 
-export const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const list=value=>value == null ? [] : Array.isArray(value) ? value : [value];
-const pkg=JSON.parse(readFileSync(path.join(root,'package.json'),'utf8'));
+export {root, loadConfig, resolveSources};
 const banner=`/*! ${pkg.title} v${pkg.version} | Copyright cnezsoft.com | MIT License */\n`;
-
-export function resolveSources(config,includes,{noZepto=false}={}) {
-  const sources={js:[],less:[],resource:[]},visited=new Set(),active=new Set();
-  function visit(name) {
-    if(visited.has(name)||(noZepto&&name.startsWith('zepto'))) return;
-    if(active.has(name)) throw new Error(`Circular module dependency: ${[...active,name].join(' -> ')}`);
-    const item=config.lib[name];
-    if(!item) throw new Error(`Unknown module: ${name}`);
-    active.add(name);list(item.dpds).forEach(visit);active.delete(name);visited.add(name);
-    const entries=typeof item.src==='object'&&!Array.isArray(item.src)?Object.entries(item.src):[['auto',list(item.src)]];
-    for(const [kind,values] of entries) for(let source of list(values)) {
-      let type=kind;
-      const prefix=/^(js|less|source):/.exec(source);
-      if(prefix){type=prefix[1]==='source'?'resource':prefix[1];source=source.slice(prefix[0].length);}
-      if(type==='auto') type=/\.(less|css)$/.test(source)?'less':/\.js$/.test(source)?'js':'resource';
-      if(!sources[type]) throw new Error(`Unknown source type ${type} in ${name}`);
-      source=source.replace(/^~(?=\.|$)/,name);
-      if(type!=='resource') {
-        if(source.startsWith('~/')) source=`src/${type}/${source.slice(2)}`;
-        else if(!source.includes('/')) source=`src/${type}/${source}`;
-        if(!/\.(js|less|css)$/.test(source))source+=`.${type}`;
-      }
-      const absolute=path.resolve(root,source);
-      if(!existsSync(absolute)) {
-        if(item.optional) continue;
-        throw new Error(`Missing source for ${name}: ${source}`);
-      }
-      if(!sources[type].includes(source)) sources[type].push(source);
-    }
-  }
-  list(includes).forEach(visit);
-  return sources;
-}
-
-export async function loadConfig() {
-  const config=JSON.parse(await fs.readFile(path.join(root,'mzui.json'),'utf8'));
-  const custom=path.join(root,'mzui.custom.json');
-  if(existsSync(custom)) {
-    const overrides=JSON.parse(await fs.readFile(custom,'utf8'));
-    config.lib={...config.lib,...overrides.lib};
-    config.builds={...config.builds,...overrides.builds};
-  }
-  return config;
-}
 
 export async function build({name='dist',outdir,noZepto=false}={}) {
   const docdir=path.join(outdir===undefined?root:outdir,'doc');
@@ -82,12 +35,7 @@ export async function build({name='dist',outdir,noZepto=false}={}) {
       await write(dest('js')+'.min.js.map',result.map);
     }
     if(sources.less.length) {
-      const input=sources.less.map(f=>`@import ${JSON.stringify(path.join(root,f))};`).join('\n');
-      const result=await less.render(input,{filename:path.join(root,'src/less/mzui.less'),math:'always'});
-      const css=await postcss([autoprefixer({overrideBrowserslist:pkg.browserslist})]).process(result.css,{from:undefined,map:false});
-      await write(dest('css')+'.css',banner+css.css);
-      const min=await transform(css.css,{loader:'css',minify:true,target:['safari15.4','chrome108','firefox101'],legalComments:'none'});
-      await write(dest('css')+'.min.css',banner+min.code);
+      await writeCss(dest('css'), lessImports(sources.less), {banner, legalComments: 'none'});
     }
     for(const source of sources.resource) {
       const marker=source.lastIndexOf('//');
@@ -101,8 +49,9 @@ export async function build({name='dist',outdir,noZepto=false}={}) {
   if(name==='all')for(const key of ['dist','dist-jquery','doc'])await bundle(key);
   else await bundle(name);
   if(name === 'dist' || name === 'all') {
-    const {buildModules} = await import('./build-modules.mjs');
-    await buildModules(outdir,config,pkg);
+    await buildModules(outdir);
+    const core = config.builds.standard.includes.filter(name => name !== 'icons' && name !== 'animations');
+    await buildModuleStyles(outdir, resolveSources(config, core).less);
   }
 }
 
