@@ -14,10 +14,10 @@
   <header class="heading primary affix dock-top dock-auto" id="haedNav">
     <nav class="nav" id='headNav'>
       <a href="index.html" class='brand-name' data-page-name="index"><strong>MZUI</strong></a>
-      <a data-url="doc/base.html" id="beginLink" data-page-name="base">基础</a>
-      <a data-url="doc/element.html" data-page-name="element">控件</a>
-      <a data-url="doc/javascript.html" data-page-name="javascript">JS</a>
-      <a data-url="doc/examples.html" data-page-name="examples">示例</a>
+      <a href="doc/base.html" id="beginLink" data-page-name="base">基础</a>
+      <a href="doc/element.html" data-page-name="element">控件</a>
+      <a href="doc/javascript.html" data-page-name="javascript">JS</a>
+      <a href="doc/examples.html" data-page-name="examples">示例</a>
     </nav>
     <div class="title"></div>
     <nav class="nav">
@@ -37,10 +37,10 @@
         <h1><span class="title">MZUI</span></h1>
         <p class="muted">为移动端设计，基于 Flex 的 UI 框架。</p>
         <div class="space"></div>
-        <a class="btn-begin btn outline white">开始使用 &nbsp;<i class="icon-arrow-right"></i></a>&nbsp;
-        <a target="_blank" href="doc/download/mzui-1.0.1-dist.zip" class="btn outline white">立即下载 &nbsp;<i class="icon-download-alt"></i></a>
+        <button type="button" class="btn-begin btn outline white">开始使用 &nbsp;<i class="icon-arrow-right" aria-hidden="true"></i></button>&nbsp;
+        <a target="_blank" href="doc/download/mzui-1.0.1-dist.zip" class="btn outline white">下载 v1.0.1 &nbsp;<i class="icon-download-alt"></i></a>
         <div class="space-sm"></div>
-        <p class="small muted">最新版本 v1.0.1 &nbsp; <a target="_blank" href="https://github.com/easysoft/mzui/archive/v1.0.1.zip" target="_blank">下载源码</a></p>
+        <p class="small muted">历史发行版 &nbsp; <a target="_blank" href="https://github.com/easysoft/mzui/archive/v1.0.1.zip">v1.0.1 源码</a></p>
       </div>
       <div class="content white shadow-divider text-center">
         <div class="graph1 flex flex-center has-padding space-sm">
@@ -50,7 +50,7 @@
           <div class="avatar circle primary text-primary avatar-xl"><i class="icon icon-wechat"></i></div>
         </div>
         <h2 class="text-primary lead">现代化</h2>
-        <p class="muted">基于 Flex 设计，支持移动端全部主流浏览器<br>支持 Android 微信内置浏览器</p>
+        <p class="muted">基于 Flex 布局，面向现代移动浏览器。<br>微信等嵌入式浏览器请按实际设备验证。</p>
       </div>
       <div class="content white shadow-divider text-center">
         <div class="row graph2">
@@ -68,12 +68,12 @@
       </div>
       <div class="content white shadow-divider text-center">
         <div class="graph3 flex flex-center has-padding space-sm">
-          <div class="avatar red outline avatar-xl"><small class="code">Gulp</small></div>
+          <div class="avatar red outline avatar-xl"><small class="code">Less</small></div>
           <div class="avatar avatar-xl"><i class="icon icon-bolt muted text-yellow"></i></div>
           <div class="avatar red text-red avatar-xl"><i class="icon icon-wrench"></i></div>
         </div>
         <h2 class="text-red lead">可定制</h2>
-        <p class="muted">所有内容可以按需使用，基于 Gulp 构建自定义版本非常简单</p>
+        <p class="muted">通过 Less 调整主题，使用 npm 命令构建所需模块。</p>
       </div>
       <div class="content white text-center">
         <div class="graph3 flex flex-center has-padding space-sm">
@@ -82,16 +82,16 @@
           <div class="avatar circle primary outline avatar-xl"><small class="text-dark">MZUI</small></div>
         </div>
         <h2 class="text-primary lead">轻量</h2>
-        <p class="muted">JS（mzui.min.js）压缩后在 20KB 左右，<br>CSS（mzui.min.css）压缩后在 76KB 左右，<br>启用 GZip 压缩之后会更小（css 16KB, js 8KB），<br>JS 部分兼容 jQuery 最新版本</p>
+        <p class="muted">布局和控件外观只需 CSS。<br>当前分支可按需加载原生组件，也可沿用经典 jQuery 插件。</p>
       </div>
       <div class="content primary-pale text-center">
         <div class="graph4 flex flex-center space-sm">
           <i class="icon text-info icon-hand-right icon-5x"></i>
         </div>
-        <a class="btn-begin btn info">开始使用 &nbsp;<i class="icon-arrow-right"></i></a>&nbsp;
-        <a target="_blank" href="doc/download/mzui-1.0.1-dist.zip" class="btn primary">立即下载 &nbsp;<i class="icon-download-alt"></i></a>
+        <button type="button" class="btn-begin btn info">开始使用 &nbsp;<i class="icon-arrow-right" aria-hidden="true"></i></button>&nbsp;
+        <a target="_blank" href="doc/download/mzui-1.0.1-dist.zip" class="btn primary">下载 v1.0.1 &nbsp;<i class="icon-download-alt"></i></a>
         <div class="space-sm"></div>
-        <p class="small muted">最新版本 v1.0.1 &nbsp; <a target="_blank" href="https://github.com/easysoft/mzui/archive/v1.0.1.zip" target="_blank">下载源码</a></p>
+        <p class="small muted">历史发行版 &nbsp; <a target="_blank" href="https://github.com/easysoft/mzui/archive/v1.0.1.zip">v1.0.1 源码</a></p>
       </div>
       <div class="content info text-center">
         <div class="graph4 flex flex-center">
@@ -114,8 +114,8 @@
         </div>
         <div class="has-padding-lg">
           <h4 class="lead">桌面浏览器前端解决方案推荐</h4>
-          <p class="muted space">一个基于Bootstrap深度定制开源前端实践方案，<br>帮助你快速构现代跨屏应用。</p>
-          <a href="http://zui.sexy" target="_blank" class="btn outline white">访问 ZUI 网站 <i class="icon-a"></i></a>
+          <p class="muted space">提供桌面端组件、布局和交互示例。</p>
+          <a href="https://www.openzui.com/" target="_blank" class="btn outline white">访问 ZUI 网站 <i class="icon-arrow-right"></i></a>
         </div>
       </div>
     </div>
