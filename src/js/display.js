@@ -322,7 +322,7 @@
         });
     };
 
-    Display.prototype._deactivateKeyboard = function(options) {
+    Display.prototype._deactivateTarget = function(options) {
         $(document).off(this.eventNamespace);
         var index = modalStack.indexOf(this);
         if(index >= 0) {
@@ -332,7 +332,20 @@
             if(saved) Object.keys(saved).forEach(function(name) {restoreAttribute(options.$target[0], name, saved[name]);});
             this.modalAttributes = null;
         }
+        options.$target.off(TARGET_EVENT_SUFFIX + this.eventNamespace).removeClass(options.showInClass);
+        if(options.activeClass && options.element) $(options.element).removeClass(options.activeClass);
     };
+
+    function releaseTarget(display, options, $backdrop) {
+        options.$target.addClass(STR_HIDDEN);
+        ($backdrop || $('#backdrop-' + options.name)).remove();
+        $(STR_BODY).removeClass(STR_DISPLAY + '-show-' + options.name);
+        if(options.layer) options.layer.remove();
+        if(Display.all[options.name] === display) {
+            delete Display.all[options.name];
+            if(Display.last === options.name) Display.last = Object.keys(Display.all).pop();
+        }
+    }
 
     Display.prototype._getOptions = function(extraOptions) {
         var that = this;
@@ -360,12 +373,8 @@
         that._cancelRemote();
         if(that.finishHide) that.finishHide();
         if(that.last) {
-            that._deactivateKeyboard(that.last);
-            that.last.$target.off(TARGET_EVENT_SUFFIX + that.eventNamespace).removeClass(that.last.showInClass).addClass(STR_HIDDEN);
-            $('#backdrop-' + that.last.name).remove();
-            $(STR_BODY).removeClass('display-show-' + that.last.name);
-            if(that.last.layer) that.last.layer.remove();
-            delete Display.all[that.last.name];
+            that._deactivateTarget(that.last);
+            releaseTarget(that, that.last);
         }
         var options = that._getOptions(extraOptions);
         that.last = options;
@@ -388,7 +397,6 @@
         if($.callEvent('show', options.show, that, that.$, options) === false) {
             $target.attr('class', $target.data(STR_ORIGINAL_CLASS));
             that.last = false;
-            delete Display.all[options.name];
             if(options.layer) options.layer.remove();
             return callback && callback();
         }
@@ -599,27 +607,19 @@
         if($.callEvent('hide', options.hide, that, that.$, options) === false) return callback && callback();
         that._clearTimers();
         that._cancelRemote();
-        that._deactivateKeyboard(options);
+        that._deactivateTarget(options);
         that.last = false;
-        var $target = options.$target.off(TARGET_EVENT_SUFFIX + that.eventNamespace),
-            $backdrop = $('#backdrop-' + options.name),
+        var $backdrop = $('#backdrop-' + options.name),
             returnFocus = that.returnFocus;
         that.returnFocus = null;
         var afterHide = that.finishHide = function() {
             that.finishHide = null;
-            $target.addClass(STR_HIDDEN);
-            $backdrop.remove();
-            $(STR_BODY).removeClass(STR_DISPLAY + '-show-' + options.name);
-            if(options.layer) options.layer.remove();
-            delete Display.all[options.name];
-            if(Display.last === options.name) Display.last = Object.keys(Display.all).pop();
+            releaseTarget(that, options, $backdrop);
             if(returnFocus && document.documentElement.contains(returnFocus) && !$(returnFocus).closest('[inert]').length) returnFocus.focus();
             $.callEvent(STR_HIDDEN, options[STR_HIDDEN], that, that.$, options);
             $(document).triggerHandler(STR_DISPLAY + '.' + STR_HIDDEN, [that, that.$, options]);
             callback && callback();
         };
-        if(options.activeClass && options.element) $(options.element).removeClass(options.activeClass);
-        $target.removeClass(options.showInClass);
         $backdrop.removeClass('in');
         if(options.animate) that.animateCall = setTimeout(afterHide, options.duration + 50);
         else afterHide();
@@ -633,18 +633,11 @@
         this._cancelRemote();
         if(this.finishHide) this.finishHide();
         if(options) {
-            this._deactivateKeyboard(options);
-            options.$target.off(TARGET_EVENT_SUFFIX + this.eventNamespace).removeClass(options.showInClass).addClass(STR_HIDDEN);
-            $('#backdrop-' + options.name).remove();
-            $(STR_BODY).removeClass(STR_DISPLAY + '-show-' + options.name);
-            if(options.activeClass && options.element) $(options.element).removeClass(options.activeClass);
-            if(options.layer) options.layer.remove();
+            this._deactivateTarget(options);
+            releaseTarget(this, options);
             if(this.returnFocus && document.documentElement.contains(this.returnFocus)) this.returnFocus.focus();
         }
         if(this.$) this.$.off(this.eventNamespace).removeData(NAME);
-        delete Display.all[this.options.name];
-        if(options) delete Display.all[options.name];
-        if(Display.last === this.options.name || (options && Display.last === options.name)) Display.last = Object.keys(Display.all).pop();
         this.last = this.$ = this.returnFocus = null;
     };
 

@@ -231,6 +231,45 @@ test('reopening during the hide animation does not lose the new target', async t
     assert.equal($('.messager .title').text(), 'second');
 });
 
+test('replacing a display releases its previous trigger, layer and dismissal target even if the new show is cancelled', async t => {
+    const {$} = await setup(t, '<div id="panel"></div><button id="trigger">Open</button>');
+    const remaining = panel($, {name: 'remaining'});
+    remaining.show();
+    const display = panel($, {
+        name: 'replaced', target: '!new', backdrop: true, element: '#trigger', activeClass: 'open'
+    });
+    display.show();
+    assert.equal($.Display.last, 'replaced');
+    assert.equal($('#trigger').hasClass('open'), true);
+    assert.equal($('#displayLayer-replaced, #backdrop-replaced').length, 2);
+    display.show({name: 'cancelled', show() { return false; }});
+    assert.equal($('#trigger').hasClass('open'), false);
+    assert.equal($('#displayLayer-replaced, #backdrop-replaced, #displayLayer-cancelled').length, 0);
+    assert.equal($('body').hasClass('display-show-replaced'), false);
+    assert.deepEqual(Object.keys($.Display.all), ['remaining']);
+    assert.equal($.Display.last, 'remaining');
+    $.Display.dismiss();
+    assert.equal(remaining.isShow(), false);
+});
+
+test('destroy during an animated hide completes the pending teardown once', async t => {
+    const {window, $} = await setup(t);
+    const time = clock(window);
+    let hidden = 0;
+    const display = panel($, {name: 'pending', target: '!new', backdrop: true, animate: true, duration: 100, hidden() { hidden++; }});
+    display.show();
+    time.tick(10);
+    display.hide();
+    assert.equal($('#displayLayer-pending, #backdrop-pending').length, 2);
+    assert.equal($.Display.all.pending, display);
+    display.destroy();
+    time.tick(200);
+    assert.equal(hidden, 1);
+    assert.equal($('#displayLayer-pending, #backdrop-pending').length, 0);
+    assert.equal($.Display.all.pending, undefined);
+    assert.equal($.Display.last, undefined);
+});
+
 test('modal teardown preserves pre-existing background accessibility attributes', async t => {
     const {$} = await setup(t, '<aside id="unavailable" inert aria-hidden="true">Hidden</aside>' + modalMarkup);
     const display = panel($, {display: 'modal'});
