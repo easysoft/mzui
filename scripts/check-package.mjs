@@ -93,115 +93,14 @@ export async function checkPackage({keep = false, reportPath, packOnly = false} 
         await run(npm, ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', tarball], consumer, {env: npmEnvironment});
         assert.equal(await fs.stat(path.join(consumer, 'node_modules/jquery')).then(() => true, () => false), false, 'Native consumer unexpectedly installed optional jQuery');
 
-        const ssr = `import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
-import fs from 'node:fs';
-const require = createRequire(import.meta.url);
-assert.equal(typeof globalThis.window, 'undefined');
-assert.equal(typeof globalThis.document, 'undefined');
-const expected = {mzui:['AjaxForm','Modal','ScrollObserver','Toast'], 'mzui/modal':['Modal'], 'mzui/toast':['Toast'], 'mzui/ajax-form':['AjaxForm'], 'mzui/scroll-observer':['ScrollObserver'], 'mzui/jquery':['default','install']};
-for (const [specifier,names] of Object.entries(expected)) {
-  for (const api of [await import(specifier),require(specifier)]) {
-    assert.deepEqual(Object.keys(api).sort(), names.slice().sort(), specifier);
-    for (const name of names) assert.equal(typeof api[name], 'function', specifier+':'+name);
-  }
-}
-for (const specifier of ['mzui/css','mzui/css/full','mzui/css/icons','mzui/css/animations','mzui/less/forms.less','mzui/dist/fonts/zenicon.woff']) assert(fs.statSync(require.resolve(specifier)).size>0, specifier);
-assert.throws(()=>require.resolve('jquery'), {code:'MODULE_NOT_FOUND'});
-assert.equal(typeof globalThis.window, 'undefined');
-console.log('SSR import/require, component subpaths, assets and optional peer: passed');`;
-        await fs.writeFile(path.join(consumer, 'ssr.mjs'), ssr);
         const childEnvironment = {...process.env};
         delete childEnvironment.NODE_PATH;
-        console.log((await run(process.execPath, ['ssr.mjs'], consumer, {env: childEnvironment})).stdout.trim());
-
-        const nativeSmoke = `import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
-import * as esm from 'mzui';
-const require = createRequire(import.meta.url);
-const workspaceRequire = createRequire(${JSON.stringify(path.join(root, 'package.json'))});
-const {JSDOM} = workspaceRequire('jsdom');
-for (const [format,api] of [['esm',esm],['cjs',require('mzui')]]) {
-  const dom = new JSDOM('<button id="open">Open</button><dialog><input></dialog><main></main><form method="get"><input name="q" value="a & b"><button>Search</button></form><div id="list"></div>',{url:'https://example.test/',pretendToBeVisual:true});
-  try {
-    const document = dom.window.document;
-    const dialog = document.querySelector('dialog');
-    // jsdom has no dialog top layer; real browser focus/Escape checks remain separate.
-    dialog.showModal = function(){this.open=true;};
-    dialog.close = function(value=''){this.open=false;this.returnValue=value;this.dispatchEvent(new dom.window.Event('close'));};
-    document.querySelector('#open').focus();
-    const modal = new api.Modal(dialog,{initialFocus:'input'});
-    assert.equal(modal.show(),true);
-    assert.equal(document.activeElement,dialog.querySelector('input'));
-    modal.hide('saved');
-    assert.equal(document.activeElement.id,'open');
-    modal.destroy();
-    const toast = new api.Toast(document.querySelector('main'),{duration:0});
-    const notice = toast.show('<b>literal</b>');
-    assert.equal(notice.element.querySelector('b'),null);
-    assert(notice.element.textContent.includes('<b>literal</b>'));
-    toast.destroy();
-    assert.equal(document.querySelector('[aria-live]'),null);
-    let requested;
-    const ajax = new api.AjaxForm(document.querySelector('form'),{fetch:async(url)=>{requested=url;return {ok:true,status:200,json:async()=>({saved:true})};}});
-    assert.deepEqual((await ajax.submit()).data,{saved:true});
-    assert.equal(new URL(requested).searchParams.get('q'),'a & b');
-    ajax.destroy();
-    const scroll = new api.ScrollObserver(document.querySelector('#list'));
-    assert.equal(scroll.refresh().atStart,true);
-    scroll.destroy();
-    console.log(format+' native component lifecycle: passed');
-  } finally {dom.window.close();}
-}
-assert.equal(typeof globalThis.window,'undefined');`;
-        await fs.writeFile(path.join(consumer, 'native.mjs'), nativeSmoke);
-        console.log((await run(process.execPath, ['native.mjs'], consumer, {env: childEnvironment})).stdout.trim());
-
-        const adapter = `import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import {createRequire} from 'node:module';
-import {install} from 'mzui/jquery';
-const require = createRequire(import.meta.url);
-const workspaceRequire = createRequire(${JSON.stringify(path.join(root, 'package.json'))});
-const {JSDOM} = workspaceRequire('jsdom');
-for (const [format,register] of [['esm',install],['cjs',require('mzui/jquery').install]]) {
-  for (const dependency of ['jquery','jquery4']) {
-    const dom = new JSDOM('<button id="open">Open</button><div id="dialog" class="modal hidden"><h2>Dialog</h2><button>Close</button></div><form method="post"><input name="q" value="hello"><button>Save</button></form>', {url:'https://example.test/',runScripts:'outside-only',pretendToBeVisual:true});
-    try {
-      dom.window.eval(fs.readFileSync(workspaceRequire.resolve(dependency),'utf8'));
-      const $ = dom.window.jQuery.noConflict(true);
-      assert.equal($.fn.display,undefined);
-      assert.equal(register($),$);
-      assert.equal(register($),$);
-      assert.equal(dom.window.jQuery,undefined);
-      assert.equal(dom.window.$,undefined);
-      assert.equal($.is$($('form')),true);
-      assert.equal($.is$(dom.window.document.querySelector('form')),false);
-      await new Promise(resolve=>$(resolve));
-      const display = new $.Display({display:'modal',target:'#dialog',element:$('#open'),animate:false,duration:0});
-      display.show();
-      assert.equal($('#dialog').attr('aria-modal'),'true');
-      assert.equal($('#dialog').hasClass('in'),true);
-      display.destroy();
-      assert.equal($('#dialog').hasClass('hidden'),true);
-      $.messager.success('<b>literal</b>',{autoHide:false,animate:false});
-      assert.equal($('.messager b').length,0);
-      assert($('.messager').text().includes('<b>literal</b>'));
-      $.messager.destroy();
-      let settings;
-      $.ajax = options=>{settings=options;return {abort(){options.complete(null,'abort');}};};
-      $('form').ajaxform().triggerHandler('submit');
-      assert.equal(settings.async,true);
-      assert.equal(settings.data.get('q'),'hello');
-      $('form').ajaxform('destroy');
-      $(dom.window).listenScroll('destroy');
-      console.log(format+' adapter / jQuery '+$.fn.jquery+': passed');
-    } finally {dom.window.close();}
-  }
-}
-assert.equal(typeof globalThis.window,'undefined');`;
-        await fs.writeFile(path.join(consumer, 'adapter.mjs'), adapter);
-        console.log((await run(process.execPath, ['adapter.mjs'], consumer, {env: childEnvironment})).stdout.trim());
+        for (const fixture of ['ssr.mjs', 'native.mjs', 'adapter.mjs']) {
+            await fs.copyFile(path.join(root, 'tests/package', fixture), path.join(consumer, fixture));
+            // The fixture resolves MZUI inside the consumer. Only jsdom and the jQuery test matrix use workspace tooling.
+            const args = [fixture, path.join(root, 'package.json')];
+            console.log((await run(process.execPath, args, consumer, {env: childEnvironment})).stdout.trim());
+        }
 
         // Resolve declarations through the installed package's exports, not source-relative imports.
         const nativeFixture = await fs.readFile(path.join(root, 'tests/types/native.ts'), 'utf8');
