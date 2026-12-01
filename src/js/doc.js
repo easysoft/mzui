@@ -19,6 +19,7 @@ $(function() {
         activeClass: 'active',
         target: '#navs',
         trigger: 'click',
+        keyboard: false,
         name: 'headNav',
         animate: false,
         show: function() {
@@ -35,6 +36,7 @@ $(function() {
         activeClass: 'active',
         target: '#partial',
         trigger: 'click',
+        keyboard: false,
         targetZIndex: 'none',
         name: 'navs',
         show: function() {
