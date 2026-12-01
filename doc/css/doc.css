@@ -175,11 +175,11 @@ pre em
 {
     transform: translate(0, 0) !important;
 }
-#fabNav.open > a
+#fabNav.open > .btn
 {
     box-shadow: none !important;
 }
-#fabNav.open > a > .icon:before
+#fabNav.open > .btn > .icon:before
 {
     content: '\d7';
 }

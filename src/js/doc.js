@@ -7,6 +7,7 @@
 
 $(function() {
     var $fabNav = $('#fabNav'),
+        $tocBtn = $('#tocBtn'),
         $partial = $('#partial'),
         $tocList = $('#tocList'),
         $navs = $('#navs'),
@@ -41,10 +42,11 @@ $(function() {
         name: 'navs',
         show: function() {
             $fabNav.addClass('disabled');
+            $tocBtn.prop('disabled', true);
         },
         shown: function() {
             $fabNav.removeClass('disabled');
-            $tocList.empty();
+            $tocBtn.prop('disabled', false);
         },
         displayed: function(options) {
             var $parent = $headNav.children('.active');
@@ -59,7 +61,7 @@ $(function() {
             };
             ga('send', gaOptions);
 
-            $fabNav.toggleClass('hidden', !$partial.find('.section').children('.heading').children('.title').length);
+            $fabNav.toggleClass('hidden', !$partial.children('.section').children('.heading').children('.title').length);
         }
     });
 
@@ -77,22 +79,26 @@ $(function() {
         } else navigate();
     });
 
-    $('#tocBtn').display({
+    $tocBtn.display({
+        trigger: 'click',
         triggerMethod: 'toggle',
         target: '#tocModal',
         backdrop: true,
-        targetDismiss: true,
         name: 'tocModal',
         show: function() {
             $fabNav.addClass('open').find('.btn').removeClass('primary');
-            if($tocList.children().length) return;
+            $tocList.empty();
             $partial.children('.section').each(function(idx) {
-                var $section = $(this);
-                var sectionId = 'section-' + idx;
-                $section.attr('id', sectionId);
-                $tocList.append('<a class="item" data-target="#' + sectionId + '">' + $section.children('.heading').find('.title').text() + '</a>')
+                var title = $(this).children('.heading').children('.title').first().text().trim();
+                if (!title) return;
+                if (!this.id) {
+                    var id = 'section-' + idx;
+                    while (document.getElementById(id)) id += '-';
+                    this.id = id;
+                }
+                $('<a class="item">').attr('href', '#' + this.id).text(title).appendTo($tocList);
             });
-            $modalHeading.text($('#navs > .active').text());
+            $modalHeading.text($('#navs > .active').text() + '目录');
         },
         hide: function() {
             $fabNav.removeClass('open').find('.btn').addClass('primary');
@@ -100,9 +106,15 @@ $(function() {
     });
 
     $tocList.on('click', 'a', function(e) {
-        var $section = $($(this).data('target'));
-        $(window).scrollTop($section.offset().top - scrollTopOffset);
         e.preventDefault();
+        var section = document.getElementById(this.getAttribute('href').slice(1));
+        $tocBtn.one('hidden', function() {
+            var $section = $(section);
+            if (!$section.is('[tabindex]')) $section.attr('tabindex', '-1');
+            section.focus();
+            $(window).scrollTop($section.offset().top - scrollTopOffset);
+        });
+        $.Display.dismiss('tocModal');
     });
 
     $(document).on('display.displayed', function(e, display, $trigger, options) {
