@@ -333,8 +333,11 @@
             this.modalAttributes = null;
         }
         options.$target.off(TARGET_EVENT_SUFFIX + this.eventNamespace).removeClass(options.showInClass);
-        if(options.activeClass && options.element) $(options.element).removeClass(options.activeClass);
     };
+
+    function deactivateTrigger(options) {
+        if(options.activeClass && options.element) $(options.element).removeClass(options.activeClass);
+    }
 
     function releaseTarget(display, options, $backdrop) {
         options.$target.addClass(STR_HIDDEN);
@@ -372,9 +375,10 @@
         that._clearTimers();
         that._cancelRemote();
         if(that.finishHide) that.finishHide();
-        if(that.last) {
-            that._deactivateTarget(that.last);
-            releaseTarget(that, that.last);
+        var previous = that.last;
+        if(previous) {
+            that._deactivateTarget(previous);
+            releaseTarget(that, previous);
         }
         var options = that._getOptions(extraOptions);
         that.last = options;
@@ -395,6 +399,7 @@
         $target.attr('class', 'invisible ' + $target.data(STR_ORIGINAL_CLASS) + ' ' + (options.targetClass || '')).removeClass(STR_HIDDEN);
 
         if($.callEvent('show', options.show, that, that.$, options) === false) {
+            if(previous && previous.activeSingle) deactivateTrigger(previous);
             $target.attr('class', $target.data(STR_ORIGINAL_CLASS));
             that.last = false;
             if(options.layer) options.layer.remove();
@@ -608,6 +613,7 @@
         that._clearTimers();
         that._cancelRemote();
         that._deactivateTarget(options);
+        deactivateTrigger(options);
         that.last = false;
         var $backdrop = $('#backdrop-' + options.name),
             returnFocus = that.returnFocus;
@@ -634,6 +640,7 @@
         if(this.finishHide) this.finishHide();
         if(options) {
             this._deactivateTarget(options);
+            deactivateTrigger(options);
             releaseTarget(this, options);
             if(this.returnFocus && document.documentElement.contains(this.returnFocus)) this.returnFocus.focus();
         }

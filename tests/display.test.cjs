@@ -270,6 +270,26 @@ test('destroy during an animated hide completes the pending teardown once', asyn
     assert.equal($.Display.last, undefined);
 });
 
+test('activeSingle false keeps the other selected triggers on replacement', async t => {
+    const {$} = await setup(t, '<div id="panel"></div><button id="first">A</button><button id="second">B</button>');
+    const display = panel($, {activeClass: 'selected', activeSingle: false});
+    display.show({element: '#first'});
+    display.show({element: '#second'});
+    assert.equal($('#first, #second').filter('.selected').length, 2);
+    display.hide();
+    assert.equal($('#first').hasClass('selected'), true);
+    assert.equal($('#second').hasClass('selected'), false);
+});
+
+test('activeSingle clears selections only among the new trigger siblings', async t => {
+    const {$} = await setup(t, '<div id="panel"></div><section><button id="first">A</button></section><section><button id="second">B</button><button id="third" class="selected">C</button></section>');
+    const display = panel($, {activeClass: 'selected'});
+    display.show({element: '#first'});
+    display.show({element: '#second'});
+    assert.equal($('#first, #second').filter('.selected').length, 2);
+    assert.equal($('#third').hasClass('selected'), false);
+});
+
 test('modal teardown preserves pre-existing background accessibility attributes', async t => {
     const {$} = await setup(t, '<aside id="unavailable" inert aria-hidden="true">Hidden</aside>' + modalMarkup);
     const display = panel($, {display: 'modal'});
