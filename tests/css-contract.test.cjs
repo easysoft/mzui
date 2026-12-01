@@ -114,6 +114,17 @@ test.describe('standard edition CSS', () => {
     assert.match(css, /\.primary\.outline[\s\S]*?var\(--mzui-text-primary/);
     assert.match(declarations(css, '.arrow-top:before'), /var\(--mzui-surface/);
   });
+  test('pale outline hover applies a contrasting foreground over the outline color', () => {
+    const outline = declarations(css, '.primary-pale.outline');
+    const hover = declarations(css, '.primary-pale.outline.hover-solid:hover');
+    const foreground = hover.match(/^\s*color:\s*(#[\da-f]{6})\s*(!important)?;/m);
+    const background = hover.match(/^\s*background-color:\s*(#[\da-f]{6})/m);
+    assert.ok(foreground && background, 'Hover must set foreground and background colors');
+    if (/^\s*color:.*!important;/m.test(outline)) {
+      assert.ok(foreground[2], 'The hover foreground must override the important outline color');
+    }
+    assert.ok(contrast(foreground[1], background[1]) >= 4.5, 'Hover text must remain readable');
+  });
   test('comfortable density and safe-area layout are explicit opt-ins', () => {
     assert.match(declarations(css, '.btn'), /min-height: 1\.5rem/);
     assert.doesNotMatch(declarations(css, '.btn'), /(?:^|;)\s*height:/);

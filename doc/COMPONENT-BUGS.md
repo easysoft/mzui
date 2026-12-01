@@ -1,6 +1,6 @@
 # 文档走查发现的组件问题
 
-以下为走查时的复现步骤和根因。各项修复进度及回归用例记录在对应条目下。
+以下 7 项均已修复。每项保留修复前的复现步骤和根因，并列出对应的回归用例。
 
 ### `$.format` 无法替换两位数索引
 
@@ -57,3 +57,4 @@
 - 加载当前构建的完整 CSS，使用默认浅色主题，悬停在 `<button class="primary-pale outline hover-solid">更新</button>` 上。
 - 预期悬停时仍能看清文字。实际前景和背景都为 `#1b5fc6`。
 - 定位：`src/less/mixins/color-variant.less` 的 `.color-pale-variant` 为轮廓文字设置了 `!important`，悬停文字规则优先级较低，只有背景色变化。
+- 已修复。悬停文字现在能覆盖默认轮廓文字。`tests/css-contract.test.cjs` 检查编译结果的样式优先级和文字对比度。Chromium 实测悬停文字为 `#ebf2f9`、背景为 `#1b5fc6`，对比度由 1:1 提升至 5.32:1。
