@@ -94,33 +94,27 @@ Display 的 HTML 模板和远程 HTML 仍可用于组件内容；这不等于它
 
 显示动画、自动隐藏、远程请求现在分别管理。新请求、隐藏和销毁会使旧请求失效，过时响应不会重新覆盖内容。远程状态通过回调中的 `options.remoteStatus` 区分 `loading`、`success`、`error`、`abort`；`loaded` 仅在成功加载后触发。
 
-```js
-var panel = new $.Display({
-    display: 'modal',
-    target: '#profileDialog',
-    ariaLabel: '编辑资料',
-    keyboard: true,
-    remoteError: function(xhr, status) {
-        return '暂时无法加载，请关闭后重试。';
-    }
-});
-panel.show({remote: '/profile/edit'});
-panel.hide();    // 取消当前远程加载并关闭
-panel.destroy(); // 解绑、清理计时器和注册表；可重复调用
-
-$('#openProfile').display('destroy');
+```html
+<button id="openDetails" class="btn" type="button">查看远程内容</button>
 ```
+
+```js
+$('#openDetails').display({
+    display: 'modal',
+    ariaLabel: '远程内容',
+    remote: '/doc/part/remote-content-example.html',
+    remoteError: '暂时无法加载，请关闭后重试。',
+    template: '{0}<button class="btn" type="button" data-dismiss="display">关闭</button>'
+});
+```
+
+按钮点击时才向本地服务请求 HTML 片段。关闭后可以再次打开并重新加载。应用也可调用 `$('#openDetails').display('hide')` 主动关闭面板，移除触发器前调用 `$('#openDetails').display('destroy')` 释放实例。
 
 Modal 会将焦点移入弹窗，约束 Tab 范围，默认通过 Esc 关闭，并在关闭后恢复触发位置；背景交互会被隔离。`keyboard: false` 关闭 Esc 行为，焦点约束仍保留。弹窗应提供可见标题或 `ariaLabel`，关闭按钮应有明确名称。
 
 远程失败时可以用 `remoteError` 提供文本/内容或回调返回替代内容；重试由用户重新触发。不要依赖旧版“请求失败也触发 loaded”的行为。普通非 modal 面板不应自行添加 `aria-modal`。
 
-动态页面卸载时调用对应销毁接口。滚动监听支持手动刷新和销毁：
-
-```js
-$('#scrollArea').listenScroll('refresh');
-$('#scrollArea').listenScroll('destroy');
-```
+滚动容器在挂载时调用 `$('#scrollArea').listenScroll()`。应用更新布局后可用 `listenScroll('refresh')` 立即读取新状态，移除容器时再调用 `listenScroll('destroy')` 停止监听。
 
 ## 主题、密度与安全区
 
