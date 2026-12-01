@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const less = require('less');
+const postcss = require('postcss');
 const root = path.resolve(__dirname, '..');
 const compile = async () => (await less.render(['colorset', 'variables', 'mixins', 'scaffolding', 'animations', 'icons/icons.variables', 'buttons', 'forms', 'navs', 'heading', 'display', 'display.plugs', 'skin'].map(name => `@import "${name}.less";`).join('\n'), {paths: [path.join(root, 'src/less')], math: 'always'})).css;
 function luminance(hex) {
@@ -20,6 +21,40 @@ function token(block, name) {
   assert.ok(value, `Missing ${name}`);
   return value.length === 4 ? '#' + value.slice(1).split('').map(c=>c+c).join('') : value;
 }
+test('icon selectors match the font catalog and honor public Less variable overrides', async () => {
+  const catalog = require('../src/fonts/icons.json');
+  const icons = new Map();
+  for (const [name, {code, alias = []}] of Object.entries(catalog)) {
+    for (const selector of [name, ...alias]) {
+      // The catalog also lists alipay under taobao. Its shipped selector belongs to zhifubao.
+      if (name === 'taobao' && selector === 'alipay') continue;
+      assert.ok(!icons.has(selector), 'Ambiguous icon alias ' + selector);
+      // These two historical aliases share their main glyph's variable. Others are customizable.
+      const variable = ['alipay', 'alipay-square'].includes(selector) ? name : selector;
+      icons.set(selector, {code, variable});
+    }
+  }
+  for (const customize of [false, true]) {
+    const modifyVars = {};
+    const expected = new Map();
+    for (const [name, {code, variable}] of icons) {
+      const key = 'icon-' + variable;
+      if (customize) modifyVars[key] ??= "'" + String.fromCodePoint(0xe000 + expected.size) + "'";
+      expected.set('.icon-' + name + ':before',
+        customize ? modifyVars[key].slice(1, -1) : String.fromCodePoint(parseInt(code, 16)));
+    }
+    const {css} = await less.render('@import "icons/icons.set.less";', {
+      paths: [path.join(root, 'src/less')], modifyVars
+    });
+    const actual = new Map();
+    postcss.parse(css).walkRules(rule => rule.walkDecls('content', decl => {
+      const glyph = decl.value.slice(1, -1).replace(/\\([\da-f]{1,6})\s?/gi,
+        (_, hex) => String.fromCodePoint(parseInt(hex, 16)));
+      for (const selector of rule.selectors) actual.set(selector, glyph);
+    }));
+    assert.deepEqual(actual, expected);
+  }
+});
 test('the twelve grid spans and nested gutters preserve custom spacing on both axes', async () => {
   const {css} = await less.render('@import "layout/layout.grid.less";', {
     paths: [path.join(root, 'src/less')],
