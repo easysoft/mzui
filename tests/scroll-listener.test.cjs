@@ -4,6 +4,41 @@ const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
 async function setup(t){const dom=new JSDOM('<main id="scroll"><div>Content</div></main>',{runScripts:'outside-only',pretendToBeVisual:true});t.after(()=>dom.window.close());const w=dom.window;w.$=w.jQuery=(process.env.MZUI_TEST_JQUERY==='jquery4'?require('jquery4/factory').jQueryFactory:require('jquery'))(w);for(const name of ['utils','scroll-listener'])w.eval(fs.readFileSync(`src/js/${name}.js`,'utf8'));await new Promise(r=>w.$(r));return {w,$:w.$};}
 function dimension(element,name,value){Object.defineProperty(element,name,{value,configurable:true});}
+
+test('a throwing initial listener releases observers and scheduled work before a retry', async t => {
+    const {w, $} = await setup(t);
+    $(w).listenScroll('destroy');
+    const work = scheduledWork(w);
+    const element = $('#scroll');
+    const disconnected = [];
+    w.ResizeObserver = class { observe() {} disconnect() { disconnected.push('resize'); } };
+    w.MutationObserver = class { observe() {} disconnect() { disconnected.push('mutation'); } };
+    assert.throws(() => element.listenScroll({listenScroll() {
+        element[0].dispatchEvent(new w.Event('scroll'));
+        throw new Error('initial notification failed');
+    }}), /initial notification failed/);
+    w.dispatchEvent(new w.Event('resize'));
+    element[0].dispatchEvent(new w.Event('scroll'));
+    assert.deepEqual(disconnected.sort(), ['mutation', 'resize']);
+    assert.equal(work.pending(), 0);
+    assert.equal(element.data('mzui.scrollListener'), undefined);
+    let calls = 0;
+    element.listenScroll({listenScroll() { calls++; }});
+    assert.equal(calls, 1);
+    element.listenScroll('destroy');
+});
+
+test('a failed constructor preserves an independently installed scroll listener', async t => {
+    const {w, $} = await setup(t);
+    const element = $('#scroll').listenScroll();
+    const installed = element.data('mzui.scrollListener');
+    assert.throws(() => new $.fn.listenScroll.Constructor(element, {
+        listenScroll() { throw new Error('second listener failed'); }
+    }), /second listener failed/);
+    assert.equal(element.data('mzui.scrollListener'), installed);
+    element.listenScroll('destroy');
+    $(w).listenScroll('destroy');
+});
 function scheduledWork(w){let id=0;const timers=new Map(),frames=new Map();w.setTimeout=callback=>{timers.set(++id,callback);return id;};w.clearTimeout=id=>timers.delete(id);w.requestAnimationFrame=callback=>{frames.set(++id,callback);return id;};w.cancelAnimationFrame=id=>frames.delete(id);return {pending:()=>timers.size+frames.size,flush:async()=>{for(let i=0;i<4;i++){await Promise.resolve();const pendingTimers=[...timers.values()];timers.clear();for(const callback of pendingTimers)callback();const pendingFrames=[...frames.values()];frames.clear();for(const callback of pendingFrames)callback();}await Promise.resolve();}};}
 test('window scrolling uses the document root and refreshes after content changes',async t=>{const {w,$}=await setup(t);dimension(w.document,'scrollingElement',w.document.documentElement);dimension(w.document.documentElement,'scrollHeight',1200);dimension(w,'innerHeight',600);dimension(w,'pageYOffset',600);const instance=$(w).data('mzui.scrollListener');instance.onScroll();assert.equal($('body').hasClass('scroll-over'),true);dimension(w.document.documentElement,'scrollHeight',1800);instance.refresh();assert.equal($('body').hasClass('scroll-over'),false);assert.equal($('body').hasClass('can-scroll'),true);});
 test('element scrolling observes direction threshold, bottom rounding and zero-scroll content',async t=>{const {w,$}=await setup(t);const el=$('#scroll')[0];dimension(el,'clientHeight',200);dimension(el,'scrollHeight',400);$('#scroll').listenScroll({minDelta:20});const instance=$('#scroll').data('mzui.scrollListener');el.scrollTop=199.5;instance.onScroll();assert.equal($('#scroll').hasClass('scroll-over'),true);assert.equal(instance.scrollDirection,'down');el.scrollTop=195;instance.onScroll();assert.equal(instance.scrollDirection,'down');el.scrollTop=170;instance.onScroll();assert.equal(instance.scrollDirection,'up');dimension(el,'scrollHeight',200);el.scrollTop=0;instance.refresh();assert.equal($('#scroll').hasClass('can-scroll'),false);});

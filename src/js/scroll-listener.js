@@ -43,7 +43,8 @@
             that.mutationObserver = new window.MutationObserver(that.schedule);
             that.mutationObserver.observe(content, {subtree: true, childList: true, characterData: true});
         }
-        that.refresh();
+        try { that.refresh(); }
+        catch(error) { that.destroy(); throw error; }
     };
 
     ScrollListener.prototype.onScroll = function(skipUnchanged) {
@@ -90,7 +91,7 @@
         this.content.removeEventListener('load', this.schedule, true);
         if(this.resizeObserver) this.resizeObserver.disconnect();
         if(this.mutationObserver) this.mutationObserver.disconnect();
-        this.$.removeData(NAME);
+        if(this.$.data(NAME) === this) this.$.removeData(NAME);
     };
 
     ScrollListener.NAME = NAME;
