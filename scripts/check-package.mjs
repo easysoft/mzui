@@ -169,10 +169,14 @@ for (const [format,register] of [['esm',install],['cjs',require('mzui/jquery').i
     const dom = new JSDOM('<button id="open">Open</button><div id="dialog" class="modal hidden"><h2>Dialog</h2><button>Close</button></div><form method="post"><input name="q" value="hello"><button>Save</button></form>', {url:'https://example.test/',runScripts:'outside-only',pretendToBeVisual:true});
     try {
       dom.window.eval(fs.readFileSync(workspaceRequire.resolve(dependency),'utf8'));
-      const $ = dom.window.jQuery;
+      const $ = dom.window.jQuery.noConflict(true);
       assert.equal($.fn.display,undefined);
       assert.equal(register($),$);
       assert.equal(register($),$);
+      assert.equal(dom.window.jQuery,undefined);
+      assert.equal(dom.window.$,undefined);
+      assert.equal($.is$($('form')),true);
+      assert.equal($.is$(dom.window.document.querySelector('form')),false);
       await new Promise(resolve=>$(resolve));
       const display = new $.Display({display:'modal',target:'#dialog',element:$('#open'),animate:false,duration:0});
       display.show();

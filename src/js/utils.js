@@ -106,7 +106,7 @@ window.CoreLib = window['jQuery'] || window['Zepto'];
     };
 
     $.is$ = function(obj) {
-        return window.jQuery === $ ? (obj instanceof jQuery) : $.zepto.isZ(obj)
+        return $.fn.jquery ? obj instanceof $ : $.zepto.isZ(obj);
     };
 
     $.isStr = function(x) {

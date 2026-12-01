@@ -12,3 +12,33 @@ for(const version of [3,4])test(`utilities and plugin lifecycle work with jQuery
  $.bindFn('example',Plugin);$('#button').example('destroy');assert.equal(created,0);
  $('#button').example();$('#button').example('destroy');$('#button').example('destroy');assert.equal(created,1);
 });
+
+test('classic collection checks stay bound to the installing jQuery instance after noConflict', t => {
+    const dom = new JSDOM('<p>Content</p>', {runScripts: 'outside-only'});
+    t.after(() => dom.window.close());
+    const window = dom.window;
+    const utils = fs.readFileSync('src/js/utils.js', 'utf8');
+    const instances = [];
+    for (const version of ['jquery', 'jquery4']) {
+        window.eval(fs.readFileSync(require.resolve(version), 'utf8'));
+        window.eval(utils);
+        const $ = window.jQuery.noConflict(true);
+        assert.equal(window.jQuery, undefined);
+        assert.equal($.is$($('p')), true);
+        assert.equal($.is$(window.document.querySelector('p')), false);
+        instances.push($);
+    }
+    const [first, second] = instances;
+    assert.equal(first.is$(second('p')), false);
+    assert.equal(second.is$(first('p')), false);
+});
+
+test('classic Zepto builds recognize Zepto collections', t => {
+    const dom = new JSDOM('<p>Content</p>', {runScripts: 'outside-only'});
+    t.after(() => dom.window.close());
+    const window = dom.window;
+    window.eval(fs.readFileSync('assets/zepto/zepto.js', 'utf8'));
+    window.eval(fs.readFileSync('src/js/utils.js', 'utf8'));
+    assert.equal(window.Zepto.is$(window.Zepto('p')), true);
+    assert.equal(window.Zepto.is$(window.document.querySelector('p')), false);
+});
