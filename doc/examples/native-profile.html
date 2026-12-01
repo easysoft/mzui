@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN" data-mzui-theme="system" data-mzui-density="comfortable">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>编辑昵称 · MZUI 原生组件示例</title>
+  <link rel="stylesheet" href="../../dist/css/mzui.core.min.css">
+</head>
+<body>
+  <main class="container">
+    <h1>个人资料</h1>
+    <p>昵称 <strong id="nickname">小周</strong></p>
+    <button type="button" id="edit" class="btn primary">编辑昵称</button>
+    <div id="notifications"></div>
+  </main>
+
+  <dialog aria-labelledby="editor-title">
+    <div class="heading"><h2 id="editor-title" class="title">编辑昵称</h2></div>
+    <form class="box">
+      <div class="control">
+        <label for="new-name">新昵称</label>
+        <input id="new-name" name="nickname" class="input" required maxlength="30" autocomplete="nickname">
+      </div>
+      <button class="btn primary" type="submit">保存</button>
+      <button class="btn" type="button" data-mzui-dismiss>取消</button>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import {Modal} from '../../dist/esm/modal.mjs';
+    import {Toast} from '../../dist/esm/toast.mjs';
+
+    const dialog = document.querySelector('dialog');
+    const modal = new Modal(dialog, {initialFocus: '#new-name'});
+    const toast = new Toast(document.querySelector('#notifications'), {closeLabel: '关闭提示'});
+    const nickname = document.querySelector('#nickname');
+    const input = document.querySelector('#new-name');
+
+    document.querySelector('#edit').addEventListener('click', () => {
+      input.value = nickname.textContent;
+      modal.show();
+    });
+    dialog.querySelector('form').addEventListener('submit', event => {
+      event.preventDefault();
+      input.value = input.value.trim();
+      if (!input.reportValidity()) return;
+      nickname.textContent = input.value;
+      modal.hide();
+      toast.show('昵称已更新', {type: 'success'});
+    });
+  </script>
+</body>
+</html>
