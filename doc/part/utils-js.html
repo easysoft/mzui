@@ -29,7 +29,7 @@ var say = $.format('Say {what} to {who}', {what: 'hello', who: 'you'});
       <li><code>format</code>，格式化字符串。</li>
     </ul>
   </div>
-  <pre class="prettyprint"><code>var now = new Date();
+  <pre class="prettyprint"><code>var now = new Date(2016, 6, 5, 13, 42, 35);
 var sayNow = $.format(now, '现在时间是 yyyy年MM月dd日 hh:mm:ss');
 <span class="muted">// sayNow 值为 '现在时间是 2016年07月05日 13:42:35'</span></code></pre>
   <div class="box">
@@ -104,11 +104,6 @@ var sayNow = $.format(now, '现在时间是 yyyy年MM月dd日 hh:mm:ss');
           <td>一位或两位数字表示的秒数</td>
         </tr>
         <tr>
-          <td><code>ss</code></td>
-          <td><code>'23'</code></td>
-          <td>两位数字表示的秒数，不足两位在起始用 0 填充</td>
-        </tr>
-        <tr>
           <td><code>S</code></td>
           <td><code>'236'</code></td>
           <td>毫秒数</td>
@@ -123,7 +118,7 @@ var sayNow = $.format(now, '现在时间是 yyyy年MM月dd日 hh:mm:ss');
     <div class="title"><strong class="code">$.is$(obj)</strong></div>
   </div>
   <div class="box">
-    <p>判断一个变量是否是 Zepto 实例。</p>
+    <p>判断一个变量是否为当前加载的 jQuery 对象。</p>
   </div>
   <pre class="prettyprint"><code>var a = $.is$('hello'); <span class="muted"> // a = false;</span>
 var b = $.is$($('div')); <span class="muted">// b = true;</span></code></pre>
