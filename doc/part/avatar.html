@@ -4,13 +4,13 @@
   </div>
   
   <div class="box">
-    <p class="space-sm">使用图片作为头像：</p>
+    <p class="space-sm">图片单独代表用户时，使用 <code>alt</code> 提供姓名。同一条目已经显示姓名时，可使用空的 <code>alt=""</code>。</p>
     <div class="box outline">
-      <div class="avatar"><img src="doc/img/avatar.png" alt=""></div>
+      <div class="avatar"><img src="doc/img/avatar.png" alt="Catouse"></div>
     </div>
     <pre>
 <code>&lt;div class=&quot;avatar&quot;&gt;
-  &lt;img src=&quot;doc/img/avatar.png&quot; alt=&quot;&quot;&gt;
+  &lt;img src=&quot;doc/img/avatar.png&quot; alt=&quot;Catouse&quot;&gt;
 &lt;/div&gt;</code></pre>
 
     <hr class="space">
@@ -22,7 +22,7 @@
 <code>&lt;div class=&quot;avatar green&quot;&gt;&lt;i class=&quot;icon icon-user&quot;&gt;&lt;/i&gt;&lt;/div&gt;</code></pre>
 
     <hr class="space">
-    <p class="space-sm">使用文字作为头像，应用外观着色选项来更改头像色彩：</p>
+    <p class="space-sm">没有头像图片时，可以用姓名首字代替，并通过着色类设置背景。</p>
     <div class="box outline">
       <div class="avatar red">赵</div>
     </div>
@@ -39,38 +39,38 @@
     <p class="space-sm">小头像：<code>.avatar.avatar-sm</code></p>
     <div class="box outline">
       <div class="avatar avatar-sm"><img src="doc/img/avatar.png" alt=""></div>
-      <div class="avatar avatar-sm" data-skin><i class="icon icon-user"></i></div>
-      <div class="avatar avatar-sm" data-skin>赵</div>
+      <div class="avatar avatar-sm green"><i class="icon icon-user"></i></div>
+      <div class="avatar avatar-sm red">赵</div>
     </div>
     <pre>
-<code>&lt;div class=&quot;avatar avatar-sm&quot;&gt;...&lt;/div&gt;</code></pre>
+<code>&lt;div class=&quot;avatar avatar-sm red&quot;&gt;赵&lt;/div&gt;</code></pre>
     <hr class="space">
     <p class="space-sm">一般大小：<code>.avatar</code></p>
     <div class="box outline">
       <div class="avatar"><img src="doc/img/avatar.png" alt=""></div>
-      <div class="avatar" data-skin><i class="icon icon-user"></i></div>
-      <div class="avatar" data-skin>赵</div>
+      <div class="avatar green"><i class="icon icon-user"></i></div>
+      <div class="avatar red">赵</div>
     </div>
     <pre>
-<code>&lt;div class=&quot;avatar&quot;&gt;...&lt;/div&gt;</code></pre>
+<code>&lt;div class=&quot;avatar red&quot;&gt;赵&lt;/div&gt;</code></pre>
     <hr class="space">
     <p class="space-sm">大头像：<code>.avatar.avatar-lg</code></p>
     <div class="box outline">
       <div class="avatar avatar-lg"><img src="doc/img/avatar.png" alt=""></div>
-      <div class="avatar avatar-lg" data-skin><i class="icon icon-user"></i></div>
-      <div class="avatar avatar-lg" data-skin>赵</div>
+      <div class="avatar avatar-lg green"><i class="icon icon-user"></i></div>
+      <div class="avatar avatar-lg red">赵</div>
     </div>
     <pre>
-<code>&lt;div class=&quot;avatar avatar-lg&quot;&gt;...&lt;/div&gt;</code></pre>
+<code>&lt;div class=&quot;avatar avatar-lg red&quot;&gt;赵&lt;/div&gt;</code></pre>
     <hr class="space">
     <p class="space-sm">超大头像：<code>.avatar.avatar-xl</code></p>
     <div class="box outline">
       <div class="avatar avatar-xl"><img src="doc/img/avatar.png" alt=""></div>
-      <div class="avatar avatar-xl" data-skin><i class="icon icon-user"></i></div>
-      <div class="avatar avatar-xl" data-skin>赵</div>
+      <div class="avatar avatar-xl green"><i class="icon icon-user"></i></div>
+      <div class="avatar avatar-xl red">赵</div>
     </div>
     <pre>
-<code>&lt;div class=&quot;avatar avatar-xl&quot;&gt;...&lt;/div&gt;</code></pre>
+<code>&lt;div class=&quot;avatar avatar-xl red&quot;&gt;赵&lt;/div&gt;</code></pre>
     <hr class="space">
   </div>
 </div>
