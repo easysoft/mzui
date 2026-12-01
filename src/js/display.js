@@ -399,10 +399,12 @@
         $target.attr('class', 'invisible ' + $target.data(STR_ORIGINAL_CLASS) + ' ' + (options.targetClass || '')).removeClass(STR_HIDDEN);
 
         if($.callEvent('show', options.show, that, that.$, options) === false) {
-            if(previous && previous.activeSingle) deactivateTrigger(previous);
-            $target.attr('class', $target.data(STR_ORIGINAL_CLASS));
-            that.last = false;
-            if(options.layer) options.layer.remove();
+            if(that.last === options) {
+                if(previous && previous.activeSingle) deactivateTrigger(previous);
+                $target.attr('class', $target.data(STR_ORIGINAL_CLASS));
+                that.last = false;
+                if(options.layer) options.layer.remove();
+            }
             return callback && callback();
         }
 
@@ -602,14 +604,14 @@
             callback = extraOptions;
             extraOptions = null;
         }
-        var that = this, options = that.last;
+        var that = this, current = that.last, options = current;
         if(!options && !that.destroyed) {
             var initial = $.extend({}, that.options, extraOptions);
             var target = $.calValue(initial.target, that, initial);
             if(target && target !== '!new' && target !== '#displayTarget') options = that._getOptions(initial);
         }
         if(!options) return callback && callback();
-        if($.callEvent('hide', options.hide, that, that.$, options) === false) return callback && callback();
+        if($.callEvent('hide', options.hide, that, that.$, options) === false || that.destroyed || that.last !== current) return callback && callback();
         that._clearTimers();
         that._cancelRemote();
         that._deactivateTarget(options);

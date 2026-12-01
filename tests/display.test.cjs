@@ -290,6 +290,29 @@ test('activeSingle clears selections only among the new trigger siblings', async
     assert.equal($('#third').hasClass('selected'), false);
 });
 
+for (const event of ['show', 'hide']) {
+    test('a replacement started by the ' + event + ' callback retains ownership and can be dismissed', async t => {
+        const {$} = await setup(t);
+        const display = panel($, {name: 'panel', target: '!new', backdrop: true});
+        const replace = () => display.show({content: 'replacement'});
+        let completed = 0;
+        if (event === 'show') {
+            display.show({show() { replace(); return false; }}, () => completed++);
+        } else {
+            display.show({hide: replace});
+            display.hide(() => completed++);
+        }
+        assert.equal(completed, 1);
+        assert.equal(display.isShow(), true);
+        assert.equal($('#displayTarget-panel').text(), 'replacement');
+        assert.equal($('#backdrop-panel').length, 1);
+        assert.equal($.Display.all.panel, display);
+        $.Display.dismiss();
+        assert.equal($('#displayLayer-panel, #backdrop-panel').length, 0);
+        assert.equal($.Display.all.panel, undefined);
+    });
+}
+
 test('modal teardown preserves pre-existing background accessibility attributes', async t => {
     const {$} = await setup(t, '<aside id="unavailable" inert aria-hidden="true">Hidden</aside>' + modalMarkup);
     const display = panel($, {display: 'modal'});
