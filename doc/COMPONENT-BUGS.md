@@ -21,6 +21,7 @@
 - 复现：执行 `$.Skin.set('zero', 0)` 后调用 `$('<span>').skin({skin: 'zero'})`。
 - 预期与直接指定 `skin: 0` 颜色一致，实际抛出 `Wrong hex string! (hex: zero)`。
 - 定位：`src/js/skin.js` 的 `paint` 以值的真假判断名称是否已注册，跳过了值为 0 的项。
+- 已修复。`paint` 按注册表是否含有该名称取值。`tests/skin-color.test.cjs` 验证命名的 0 和直接传入 0 得到相同的背景色。
 
 ### Skin 内联命名时丢失十六进制颜色
 

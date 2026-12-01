@@ -1,0 +1,23 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {JSDOM} = require('jsdom');
+
+function setup(t, version) {
+    const {window} = new JSDOM('', {runScripts: 'outside-only'});
+    t.after(() => window.close());
+    window.jQuery = version === 4 ? require('jquery4/factory').jQueryFactory(window) : require('jquery')(window);
+    for (const name of ['utils', 'color', 'skin']) {
+        window.eval(fs.readFileSync('src/js/' + name + '.js', 'utf8'));
+    }
+    return window.jQuery;
+}
+
+for (const version of [3, 4]) test(`Skin reuses a named zero index with jQuery ${version}`, t => {
+    const $ = setup(t, version);
+    $.Skin.set('zero', 0);
+    const direct = $('<span>').skin({skin: 0});
+    const named = $('<span>').skin({skin: 'zero'});
+    assert.equal(named[0].style.backgroundColor, direct[0].style.backgroundColor);
+    assert.equal(named.data('mzui.skin').color.hexStr(), '#e05151');
+});

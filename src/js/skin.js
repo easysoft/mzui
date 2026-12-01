@@ -42,7 +42,7 @@
 
         if(skin === '' || skin === undefined || skin === 'random') {
             skin = Math.round(Math.random() * 360);
-        } else if(allSkins[skin]) {
+        } else if(Object.prototype.hasOwnProperty.call(allSkins, skin)) {
             skin = allSkins[skin];
         } else if($.isStr(skin) && skin.indexOf('random') === 0) {
             allSkins[skin] = skin = Math.round(Math.random() * 360);
