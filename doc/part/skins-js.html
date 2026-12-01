@@ -10,7 +10,7 @@
       <a class="btn" data-skin="#345264">#345264</a>
       <a class="btn text-tint" data-skin="#80CBC4">#80CBC4</a>
       <a class="btn pale" data-skin="#345264">#345264 浅色</a>
-      <a class="btn" data-skin>随机外观</a>
+      <a class="btn" data-skin="random">随机外观</a>
     </div>
   </div>
   <pre class="prettyprint"><code>&lt;a class=&quot;btn&quot; data-skin=&quot;12&quot;&gt;12&lt;/a&gt;
@@ -42,17 +42,17 @@
     <h5 class="code">skin</h5>
     <p>用来指定着色颜色，允许以下值：</p>
     <ul>
-      <li><code>'random'</code> 或 <code>''</code>(默认)，每次使用随机的颜色；</li>
+      <li><code>'random'</code> 或 <code>''</code>(默认)，每次着色时选取随机颜色；</li>
       <li><code>'random'</code> 作为前缀的字符串，例如 <code>'random1'</code>，使用随机的颜色，但具备相同名称的实例会使用上次生成的随机颜色，而不是创建一个新的；</li>
-      <li>正整数，例如 <code>123</code>，从色环上选择一个确定的颜色，任意一个正整数都会对应一个全局的唯一的颜色；</li>
+      <li>正整数，例如 <code>123</code>，按色相间隔从色环上取色，相同整数与选项产生相同颜色；</li>
       <li>16 进制表示的颜色字符串，例如 <code>#340982</code>；</li>
       <li>已通过 <code>$.Skin.set()</code> 设置过的颜色名称，例如 <code>'mySkinName'</code>。</li>
     </ul>
     <h5 class="code">pale</h5>
-    <p>是否确保将最终颜色为亮色，如果指定或计算后的的颜色为暗色则保留色调但转换为亮色。允许值：<code>true</code>, <code>false</code>, <code>undefined</code>(默认)。</p>
+    <p>是否确保将最终颜色为亮色，如果指定或计算后的颜色为暗色则保留色调但转换为亮色。允许值：<code>true</code>, <code>false</code>, <code>undefined</code>(默认)。</p>
     <p>该选项可以直接在元素上添加 <code>.pale</code> 来启用。</p>
     <h5 class="code">dark</h5>
-    <p>是否确保将最终颜色为暗色，如果指定或计算后的的颜色为亮色则保留色调但转换为暗色。允许值：<code>true</code>, <code>false</code>, <code>undefined</code>(默认)。</p>
+    <p>是否确保将最终颜色为暗色，如果指定或计算后的颜色为亮色则保留色调但转换为暗色。允许值：<code>true</code>, <code>false</code>, <code>undefined</code>(默认)。</p>
     <p>该选项可以直接在元素上添加 <code>.dark</code> 来启用。</p>
     <h5 class="code">outline</h5>
     <p>是否为最终外观应用轮廓样式。允许值：<code>true</code>, <code>false</code>(默认)。</p>
@@ -85,11 +85,11 @@
       <li><strong class="code">$.Skin.set(name, skin)</strong></li>
       <li><strong class="code">$.Skin.set(skins)</strong></li>
     </ul>
-    <p>设定一个全局命名的颜色。</p>
+    <p>在使用名称前注册颜色。多个标签可以引用同一个名称，之后调用 <code>$.Skin.set()</code> 更新颜色时，页面上带 <code>data-skin</code> 的元素会重新着色。</p>
     <p>参数：</p>
     <ul>
       <li><code>name</code>，颜色名称；</li>
-      <li><code>skin</code>，颜色值，该值可以整数 或者 16 进制颜色字符串；</li>
+      <li><code>skin</code>，颜色值，可以是整数或 16 进制颜色字符串；</li>
       <li><code>skins</code>，JS 对象，其键值分别对应颜色名称和颜色值，用于同时设置多个全局命名颜色。</li>
     </ul>
   </div>
@@ -104,8 +104,8 @@ $.Skin.set('mySkinColor', '#859342');</code></pre>
 var allSkins = $.Skin.all;
 
 <span class="muted">// 获取指定名称的全局命名颜色</span>
-var mySkinColor = $.Skin.all['mySkin']
+var mySkinColor = $.Skin.all.mySkinColor;
 
-<span class="muted">// 删除指定名称的全局命名颜色</span>
-$.Skin.all['mySkin'] = null;</code></pre>
+<span class="muted">// 页面不再使用此名称时可将其删除</span>
+delete $.Skin.all.mySkinColor;</code></pre>
 </div>
