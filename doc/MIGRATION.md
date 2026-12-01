@@ -34,9 +34,22 @@ npm run build:check
 
 ## Ajax Form
 
-表单默认异步提交，同一表单在请求期间只发送一次；完成后恢复各按钮原有的 disabled 和 loading 状态。GET/HEAD 发送查询参数，POST 等方法使用 FormData，保留重复字段和文件。原生提交按钮的名称、值以及 `formaction`、`formmethod` 会参与提交。
+表单默认异步提交，同一表单在请求期间只发送一次，完成后恢复各按钮原有的 disabled 和 loading 状态。GET/HEAD 使用查询参数并传递文件名，POST 等方法使用 FormData 发送文件内容。两者都保留重复字段。原生提交按钮的名称、值以及 `formaction`、`formmethod` 会参与提交。
 
 `onSubmit(data)` 继续接收可修改的对象，也可以返回新对象或 FormData。重复字段是数组。为保留 `__proto__`、`hasOwnProperty` 等合法字段，默认对象现在没有原型；判断自有属性请使用 `Object.prototype.hasOwnProperty.call(data, key)`，不要调用 `data.hasOwnProperty(key)`。
+
+运行 `npm run serve:test` 后，可以用下面的表单向本地接口提交用户名。该接口返回字段错误，点击“取消请求”可以中止尚未完成的提交。
+
+```html
+<form id="profileForm" method="post" action="/mock/form">
+  <div class="control">
+    <label for="account">用户名</label>
+    <input class="input" id="account" name="account" required>
+  </div>
+  <button class="btn primary" type="submit">提交</button>
+  <button class="btn" id="cancelProfile" type="button">取消请求</button>
+</form>
+```
 
 ```js
 $('#profileForm').ajaxform({
@@ -48,18 +61,14 @@ $('#profileForm').ajaxform({
     },
     onSubmit: function(data) {
         data.intent = 'save';
-    },
-    onError: function(error, errorType, xhr) {
-        // 返回 false 可自行处理错误；按钮恢复仍由插件完成。
-    },
-    onComplete: function(result) {
-        // result.xhr、result.status
     }
 });
-
-$('#profileForm').ajaxform('abort');   // 取消当前请求，保留插件
-$('#profileForm').ajaxform('destroy'); // 取消、解绑并释放插件，可重复调用
+$('#cancelProfile').on('click', function() {
+    $('#profileForm').ajaxform('abort');
+});
 ```
+
+取消后可以再次提交。移除表单时调用 `$('#profileForm').ajaxform('destroy')`，释放插件并取消尚未完成的请求。
 
 `timeout` 单位为毫秒，默认 30000；设为 0 可关闭超时，例如由应用管理大文件上传时。插件不自动重试写请求。`messages` 的三个可选键覆盖默认英文文案；后端提供的业务错误消息仍由应用和后端负责本地化。
 
