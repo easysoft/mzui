@@ -20,6 +20,26 @@ function token(block, name) {
   assert.ok(value, `Missing ${name}`);
   return value.length === 4 ? '#' + value.slice(1).split('').map(c=>c+c).join('') : value;
 }
+test('the twelve grid spans and nested gutters preserve custom spacing on both axes', async () => {
+  const {css} = await less.render('@import "layout/layout.grid.less";', {
+    paths: [path.join(root, 'src/less')],
+    modifyVars: {space: '32px'},
+    math: 'always'
+  });
+  for (const [axis, dimension] of [['row', 'width'], ['column', 'height']]) {
+    for (let span = 1; span <= 12; span++) {
+      const size = Number((span / 12 * 100).toFixed(8));
+      assert.equal(declarations(css, `.${axis} > .cell-${span}`).trim(), `${dimension}: ${size}%;`);
+    }
+    for (const [modifier, gap] of [['', 8], ['.gutter-sm', 4], ['.gutter-lg', 16]]) {
+      const parent = `.${axis}${modifier}`;
+      assert.equal(declarations(css, parent + ':not(:last-child)').trim(), `margin-bottom: ${gap}px;`);
+      assert.equal(declarations(css, parent + ' .column').trim(), `margin: -${gap}px;`);
+      assert.equal(declarations(css, parent + ' .cell').trim(), `padding: ${gap}px;`);
+    }
+    assert.match(declarations(css, `.${axis}.gutterless .cell`), /padding: 0\s*!important/);
+  }
+});
 test('semantic text and solid foregrounds meet normal-text contrast in both themes', async () => {
   const css = await compile();
   const light = declarations(css, ':root');
