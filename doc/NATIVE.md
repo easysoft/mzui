@@ -107,17 +107,27 @@ form.addEventListener('mzui:error', () => {
 
 ## ScrollObserver
 
-```js
-const observer = new ScrollObserver(document.querySelector('#list'), {
-  onChange(state) {
-    console.log(state.atStart, state.atEnd, state.direction);
-  }
-});
-observer.refresh();
-observer.destroy();
+```html
+<ol id="list" class="scroll-y" style="height: 3rem" aria-label="配送记录" tabindex="0">
+  <li>订单已确认</li>
+  <li>仓库已打包</li>
+  <li>包裹已发出</li>
+  <li>快递员派送中</li>
+  <li>包裹已签收</li>
+</ol>
+<output id="scroll-status"></output>
 ```
 
-支持 Window、Document 和滚动 HTMLElement。`state` 包含 scrollTop、clientHeight、scrollHeight、atStart、atEnd、direction（up / down / none）；同样通过 `mzui:scroll` 的 detail 提供。滚动使用 passive listener 与 requestAnimationFrame 合并；观察内容、尺寸和图片加载变化。应用引起但观察器不能感知的几何变化（例如内部 transform）后调用 `refresh()`。销毁后不再发送事件，保留最后一次 state。
+```js
+const status = document.querySelector('#scroll-status');
+const observer = new ScrollObserver(document.querySelector('#list'), {
+  onChange({atEnd}) {
+    status.textContent = atEnd ? '已显示全部记录' : '还有更多记录';
+  }
+});
+```
+
+初始化时就会收到当前位置，滚动到底部后提示文字会更新。支持 Window、Document 和滚动 HTMLElement。`state` 包含 scrollTop、clientHeight、scrollHeight、atStart、atEnd、direction（up / down / none），也可通过目标上的 `mzui:scroll` 事件读取 `detail`。滚动使用 passive listener 与 requestAnimationFrame 合并，组件会观察内容、尺寸和图片加载变化。应用引起但观察器不能感知的几何变化（例如内部 transform）后调用 `observer.refresh()`。卸载时调用 `observer.destroy()` 停止监听并保留最后一次 state。
 
 ## 集成边界
 
