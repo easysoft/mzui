@@ -1,6 +1,6 @@
 import $ = require('jquery');
-import installLegacy, {install} from '../../types/jquery';
-import type {MZUI} from '../../types/jquery';
+import installLegacy, {install} from 'mzui/jquery';
+import type {MZUI} from 'mzui/jquery';
 
 const registered: JQueryStatic = install($);
 installLegacy(registered);

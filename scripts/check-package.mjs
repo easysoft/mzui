@@ -209,7 +209,7 @@ assert.equal(typeof globalThis.window,'undefined');`;
         await run(tsc, ['-p', 'tsconfig.native.json'], consumer);
         // Types are test tooling only; the installed consumer still has no jQuery runtime dependency.
         await fs.symlink(path.join(root, 'node_modules/@types'), path.join(consumer, 'node_modules/@types'), 'junction');
-        const legacyFixture = (await fs.readFile(path.join(root, 'tests/types/legacy.ts'), 'utf8')).replaceAll('../../types/jquery', 'mzui/jquery');
+        const legacyFixture = await fs.readFile(path.join(root, 'tests/types/legacy.ts'), 'utf8');
         await fs.writeFile(path.join(consumer, 'legacy.cts'), legacyFixture);
         await fs.writeFile(path.join(consumer, 'legacy.mts'), legacyFixture);
         await fs.writeFile(path.join(consumer, 'tsconfig.legacy.json'), JSON.stringify({...nativeConfig, files: ['legacy.cts', 'legacy.mts']}));
