@@ -36,7 +36,7 @@ npm run build -- custom --outdir build/custom-preview
 - `css/mzui.core(.min).css`：无图标字体、无可选入场动画；保留 collapse 显隐和加载状态。
 - `css/mzui(.min).css`：完整经典样式。
 - `css/mzui.icons(.min).css`、`css/mzui.animations(.min).css`：可选图标和动画。
-- `esm/`、`cjs/`：原生组件与显式 jQuery installer，包含 source maps。
+- `esm/`、`cjs/`：原生组件与显式 jQuery installer，包含 source maps。手动部署时复制所选格式的整个目录；CommonJS 总入口通过相邻组件文件共享构造器。
 - `js/mzui(.min).js`：经典插件；`js/mzui.with-jquery(.min).js`：内含 jQuery 的脚本。
 - `lib/jquery/`、`fonts/`：独立 jQuery 和图标字体资源。
 

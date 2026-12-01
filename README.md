@@ -85,6 +85,8 @@ $('form').ajaxform({timeout: 30000});
 
 ## 开发
 
+维护源码时可从仓库根目录的 `ARCHITECTURE.md` 查看模块依赖、状态所有者和对应的验证入口。
+
 ```sh
 npm ci
 npm run check
