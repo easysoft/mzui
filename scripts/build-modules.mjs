@@ -38,9 +38,15 @@ export async function buildModules(outdir){
   entryPoints: cjsEntries, outdir: path.join(outdir, 'cjs'), format: 'cjs', bundle: true,
   platform: 'neutral', outExtension: {'.js': '.cjs'}, plugins: [linkPublicEntries]
  });
- const modules=['utils','color','skin','scroll-listener','display','display.plugs','ajax.form'];
- const source=(await Promise.all(modules.map(f=>fs.readFile(path.join(root,'src/js',f+'.js'),'utf8')))).join('\n;\n').replace("window.CoreLib = window['jQuery'] || window['Zepto'];",'');
- const installer=`export function install($) {\nif (!$ || !$.fn) throw new TypeError('Pass a jQuery instance to install().');\nif ($.fn.display && $.fn.display.Constructor && $.fn.display.Constructor.NAME === 'mzui.display') return $;\nvar window=$('<div>')[0].ownerDocument.defaultView, document=window.document, CoreLib=$, jQuery=$;\n${source}\nreturn $;\n}\nexport default install;\n`;
+ // Preserve the adapter's historical plugin registration order.
+ const modules = ['utils', 'color', 'skin', 'scroll-listener', 'display', 'display.plugs', 'ajax.form'];
+ const plugins = await Promise.all(modules.map(name => fs.readFile(path.join(root, 'src/js', name + '.js'), 'utf8')));
+ // Standalone utils.js selects a global library. The explicit installer owns its local CoreLib.
+ const globalBootstrap = "window.CoreLib = window['jQuery'] || window['Zepto'];";
+ if (!plugins[0].includes(globalBootstrap)) throw new Error('Cannot isolate the classic CoreLib bootstrap in src/js/utils.js');
+ plugins[0] = plugins[0].replace(globalBootstrap, '');
+ const source = plugins.join('\n;\n');
+ const installer=`export function install($) {\nif (!$ || !$.fn) throw new TypeError('Pass a jQuery instance to install().');\nif ($.fn.display && $.fn.display.Constructor && $.fn.display.Constructor.NAME === 'mzui.display') return $;\nvar window=$('<div>')[0].ownerDocument.defaultView, document=window.document, CoreLib=$;\n${source}\nreturn $;\n}\nexport default install;\n`;
  for(const format of ['esm','cjs']){
   const result=await transform(installer,{format,target:'es2018',sourcemap:'external',sourcefile:'jquery-adapter.js'});
   const file=path.join(outdir,format,format==='esm'?'jquery.mjs':'jquery.cjs');

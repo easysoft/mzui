@@ -16,6 +16,7 @@ for (const [format,register] of [['esm',install],['cjs',require('mzui/jquery').i
       assert.equal(register($),$);
       assert.equal(dom.window.jQuery,undefined);
       assert.equal(dom.window.$,undefined);
+      assert.equal(Object.hasOwn(dom.window, 'CoreLib'), false);
       assert.equal($.is$($('form')),true);
       assert.equal($.is$(dom.window.document.querySelector('form')),false);
       await new Promise(resolve=>$(resolve));
