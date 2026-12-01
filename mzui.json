@@ -356,6 +356,12 @@
     "doc.style": {
       "src": "~/doc.less"
     },
+    "standard.base": {
+      "dpds": ["normalize", "scaffolding", "utilities", "typography", "layout"]
+    },
+    "standard.components": {
+      "dpds": ["avatar", "navs", "buttons", "labels", "heading", "list", "table", "forms", "article", "display", "display.plugs", "scrollListener", "color", "skin", "skin.js", "ajax.form", "code"]
+    },
     "custom.js": {
       "optional": true,
       "src": "app.custom.js"
@@ -371,7 +377,7 @@
       "dest": "dist/",
       "filename": "mzui",
       "subdirectories": true,
-      "includes": ["colorset", "variables", "mixins", "normalize", "scaffolding", "utilities", "typography", "layout", "animations", "icons", "avatar", "navs", "buttons", "labels", "heading", "list", "table", "forms", "article", "display", "display.plugs", "scrollListener", "color", "skin", "skin.js", "ajax.form", "code"]
+      "includes": ["colorset", "variables", "mixins", "standard.base", "animations", "icons", "standard.components"]
     },
     "dist": {
       "title": "dist",
@@ -385,14 +391,14 @@
       "dest": "dist/",
       "filename": "mzui.with-jquery",
       "subdirectories": true,
-      "includes": ["jquery", "jquery.touch", "colorset", "variables", "mixins", "normalize", "scaffolding", "utilities", "typography", "layout", "animations", "icons", "avatar", "navs", "buttons", "labels", "heading", "list", "table", "forms", "article", "display", "display.plugs", "scrollListener", "color", "skin", "skin.js", "ajax.form", "code"]
+      "includes": ["jquery", "jquery.touch", "colorset", "variables", "mixins", "standard.base", "animations", "icons", "standard.components"]
     },
     "custom": {
       "title": "Custom edition",
       "dest": "build/",
       "filename": "mzui",
       "subdirectories": true,
-      "includes": ["colorset", "variables", "variables.custom", "mixins", "zepto", "zepto.scroll", "normalize", "scaffolding", "utilities", "typography", "layout", "animations", "icons", "avatar", "navs", "buttons", "labels", "heading", "list", "table", "forms", "article", "display", "display.plugs", "scrollListener", "color", "skin", "skin.js", "ajax.form", "code", "custom.js"]
+      "includes": ["colorset", "variables", "variables.custom", "mixins", "zepto", "zepto.scroll", "standard.base", "animations", "icons", "standard.components", "custom.js"]
     },
     "onlyZepto": {
       "filename": "zepto",

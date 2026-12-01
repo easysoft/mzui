@@ -13,6 +13,37 @@ test('build validates missing modules instead of silently shipping incomplete bu
   assert.throws(()=>resolveSources({lib:{missing:{src:'not-present.js'}}},['missing']),/Missing source/);
 });
 
+test('bundle planning resolves shared prerequisites once and reports invalid branches before emission', async () => {
+  const {planBundles} = await import('../scripts/build-manifest.mjs');
+  const config = {
+    lib: {plugin: {src: 'utils.js'}},
+    builds: {base: {includes: ['plugin']}, left: {bundles: ['base']}, right: {bundles: ['base']}}
+  };
+  assert.deepEqual(planBundles(config, ['left', 'right', 'plugin']).map(bundle => bundle.key), ['base', 'plugin']);
+  config.builds.right.bundles = ['left', 'absent'];
+  assert.throws(() => planBundles(config, ['right']), /Unknown build: absent/);
+  config.builds.left.bundles = ['right'];
+  assert.throws(() => planBundles(config, ['right']), /Circular bundle dependency: right -> left -> right/);
+});
+
+test('standard variants share component order while custom build overrides remain independent', async () => {
+  const {loadConfig, planBundles, resolveSources} = await import('../scripts/build-manifest.mjs');
+  const config = await loadConfig();
+  const standard = resolveSources(config, config.builds.standard.includes);
+  const withJquery = resolveSources(config, config.builds['dist-jquery'].includes);
+  const vendors = resolveSources(config, ['jquery', 'jquery.touch']);
+  assert.deepEqual(withJquery, {...standard, js: [...vendors.js, ...standard.js]});
+  const custom = resolveSources(config, config.builds.custom.includes, {noZepto: true});
+  for (const type of Object.keys(standard)) {
+    assert.deepEqual(custom[type].filter(file => standard[type].includes(file)), standard[type]);
+  }
+  assert(!custom.js.some(file => file.startsWith('assets/zepto/')));
+  config.builds.standard = {includes: ['utils.js']};
+  const [replaced, independent] = planBundles(config, ['standard', 'dist-jquery']);
+  assert.deepEqual(replaced.sources.js, ['src/js/utils.js']);
+  assert.deepEqual(independent.sources, withJquery);
+});
+
 test('standard build is reproducible, includes dependencies and keeps output isolated',async(t)=>{
   const directory=await fs.mkdtemp(path.join(os.tmpdir(),'mzui-build-test-'));
   t.after(()=>fs.rm(directory,{recursive:true,force:true}));

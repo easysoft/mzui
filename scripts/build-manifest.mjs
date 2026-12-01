@@ -2,18 +2,31 @@ import fs from 'node:fs/promises';
 import {existsSync,readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-export const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-export const list=value=>value == null ? [] : Array.isArray(value) ? value : [value];
-export const pkg=JSON.parse(readFileSync(path.join(root,'package.json'),'utf8'));
+export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
+const list = value => value == null ? [] : Array.isArray(value) ? value : [value];
 
-export function resolveSources(config,includes,{noZepto=false}={}) {
-  const sources={js:[],less:[],resource:[]},visited=new Set(),active=new Set();
+function walkDependencies(names, kind, collect) {
+  const visited = new Set();
+  const active = new Set();
   function visit(name) {
-    if(visited.has(name)||(noZepto&&name.startsWith('zepto'))) return;
-    if(active.has(name)) throw new Error(`Circular module dependency: ${[...active,name].join(' -> ')}`);
-    const item=config.lib[name];
-    if(!item) throw new Error(`Unknown module: ${name}`);
-    active.add(name);list(item.dpds).forEach(visit);active.delete(name);visited.add(name);
+    if (visited.has(name)) return;
+    if (active.has(name)) throw new Error(`Circular ${kind} dependency: ${[...active, name].join(' -> ')}`);
+    active.add(name);
+    collect(name, visit);
+    active.delete(name);
+    visited.add(name);
+  }
+  list(names).forEach(visit);
+}
+
+export function resolveSources(config, includes, {noZepto = false} = {}) {
+  const sources = {js: [], less: [], resource: []};
+  walkDependencies(includes, 'module', (name, visit) => {
+    if (noZepto && name.startsWith('zepto')) return;
+    const item = config.lib[name];
+    if (!item) throw new Error(`Unknown module: ${name}`);
+    list(item.dpds).forEach(visit);
     const entries=typeof item.src==='object'&&!Array.isArray(item.src)?Object.entries(item.src):[['auto',list(item.src)]];
     for(const [kind,values] of entries) for(let source of list(values)) {
       let type=kind;
@@ -34,9 +47,25 @@ export function resolveSources(config,includes,{noZepto=false}={}) {
       }
       if(!sources[type].includes(source)) sources[type].push(source);
     }
-  }
-  list(includes).forEach(visit);
+  });
   return sources;
+}
+
+export function planBundles(config, names, options) {
+  // Include optional/custom modules in validation even when this build omits them.
+  resolveSources(config, Object.keys(config.lib), options);
+  const plan = [];
+  walkDependencies(names, 'bundle', (key, visit) => {
+    let definition = config.builds[key];
+    if (!definition && config.lib[key]) definition = {includes: [key], standalone: true};
+    if (!definition) throw new Error(`Unknown build: ${key}`);
+    list(definition.bundles).forEach(visit);
+    if (definition.includes) {
+      const modules = [...list(definition.settingDpds), ...list(definition.includes)];
+      plan.push({key, definition, sources: resolveSources(config, modules, options)});
+    }
+  });
+  return plan;
 }
 
 export async function loadConfig() {
